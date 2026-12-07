@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISALCO WEEK PLAN</title>
+<style>
+:root{--navy:#12304a;--blue:#176b87;--teal:#e8f2f5;--paper:#f3f6f8;--line:#dbe3e9;--ink:#1d2d3a;--muted:#657887;--gold:#e9b653;--red:#a53b36}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(115deg,#102c45,#1d617b);color:#fff;padding:20px max(18px,calc((100% - 1450px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand small{font-size:10px;letter-spacing:2px;opacity:.75;text-transform:uppercase}.brand h1{margin:3px 0;font-size:25px;letter-spacing:.3px}.brand p{margin:0;color:#d6e5ec;font-size:12px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button{border:0;border-radius:9px;padding:10px 13px;font-weight:650;cursor:pointer;background:#eaf1f5;color:#17364d}button.primary{background:var(--gold);color:#302918}button.dark{background:#244e67;color:#fff}button.outline{background:transparent;border:1px solid #ffffff70;color:#fff}button.danger{background:#fae9e8;color:var(--red)}button:disabled{opacity:.4;cursor:not-allowed}
+main{max-width:1450px;margin:22px auto;padding:0 18px}.toolbar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;align-items:end;gap:12px;flex-wrap:wrap;box-shadow:0 4px 15px #18364a08}
+.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:800}select,input,textarea{font:inherit;border:1px solid #cbd7df;border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink)}.weeknav{margin-left:auto;display:flex;align-items:center;gap:8px}.weeknav strong{min-width:170px;text-align:center;color:var(--navy)}
+.stats{display:flex;gap:10px;margin:14px 0}.stat{background:#fff;border:1px solid var(--line);padding:9px 14px;border-radius:11px;min-width:120px}.stat b{display:block;color:var(--navy);font-size:19px}.stat span{font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(155px,1fr));gap:9px;overflow-x:auto;padding-bottom:8px}.day{background:#fff;border:1px solid var(--line);border-radius:12px;min-width:155px;overflow:hidden;box-shadow:0 4px 15px #18364a08}.dayhead{padding:11px;background:#eaf2f6;border-bottom:1px solid var(--line)}.dayhead .dow{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--blue);font-weight:800}.dayhead strong{display:block;font-size:17px;color:var(--navy)}
+.shift{padding:9px;border-bottom:1px solid #edf1f4;min-height:112px}.shift:last-child{border:0}.shiftname{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);margin-bottom:6px}.event{background:#f0f7fa;border-left:3px solid var(--blue);padding:7px 8px;border-radius:7px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.event.editable{cursor:pointer}.event.editable:hover{background:#e3f0f4}.event .time{font-size:10px;font-weight:800;color:var(--blue)}.event .desc{font-size:12px;margin-top:2px}.event .meta{font-size:10px;color:var(--muted);margin-top:4px}.add{width:100%;background:transparent;color:#81929f;padding:5px;border:1px dashed #d2dde5;font-size:11px}.add:hover{background:#f5f9fb;color:var(--blue)}
+.status{font-size:11px;color:#e6f2f5;padding:6px 9px;border:1px solid #ffffff55;border-radius:20px}.status.error{color:#ffe0dd;border-color:#ffaaa0}.notice{font-size:12px;color:var(--muted);margin:13px 2px}.empty{background:white;border:1px dashed var(--line);padding:35px;text-align:center;border-radius:14px;color:var(--muted)}
+.backdrop{position:fixed;inset:0;background:#071a2bb3;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal{background:#fff;width:min(540px,100%);border-radius:16px;padding:20px;box-shadow:0 18px 60px #071a2b55}.modal h2{margin:0 0 14px;color:var(--navy)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formgrid .field.full{grid-column:1/-1}textarea{min-height:90px;resize:vertical}.modalfoot{display:flex;justify-content:space-between;gap:8px;margin-top:16px}.modalfoot .right{display:flex;gap:8px}.hidden{display:none!important}.loginbox{max-width:420px;margin:40px auto;background:white;border:1px solid var(--line);border-radius:16px;padding:24px}.loginbox h2{margin-top:0;color:var(--navy)}.loginbox .field{margin:12px 0}.loginbox button{width:100%}
+@media(max-width:850px){header{align-items:flex-start;flex-direction:column}.weeknav{margin-left:0;width:100%;justify-content:space-between}.grid{grid-template-columns:repeat(7,180px)}}
+@media print{header .actions,.toolbar .weeknav,.admin-only,.notice{display:none!important}body{background:white}.grid{grid-template-columns:repeat(7,1fr);gap:4px}.day{min-width:0;break-inside:avoid}.shift{min-height:90px;padding:5px}.event{font-size:10px}main{max-width:none;margin:8px;padding:0}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><small>Annual work schedule</small><h1>ISALCO WEEK PLAN</h1><p>Weekly Schedule · Crew & Office Operations</p></div>
+ <div class="actions"><span class="status" id="status">Chưa kết nối</span><button class="outline" id="logoutBtn" hidden>Đăng xuất</button><button class="outline" id="printBtn">In lịch</button></div>
+</header>
+<main>
+ <section id="loginView" class="loginbox">
+  <h2>Đăng nhập ISALCO</h2><p style="color:#657887">Đăng nhập bằng tài khoản được Admin cấp.</p>
+  <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="name@company.com"></div>
+  <div class="field"><label>Mật khẩu</label><input id="password" type="password" autocomplete="current-password" placeholder="Mật khẩu"></div>
+  <button class="primary" id="loginBtn">Đăng nhập</button>
+  <p id="loginMsg" class="notice"></p>
+ </section>
+ <section id="plannerView" class="hidden">
+  <section class="toolbar">
+   <div class="field"><label>Năm</label><select id="year"></select></div>
+   <div class="field"><label>Tuần</label><select id="week"></select></div>
+   <div class="field"><label>Đi tới ngày</label><input type="date" id="jumpDate"></div>
+   <div class="weeknav"><button id="prev">← Tuần trước</button><strong id="range"></strong><button id="next">Tuần sau →</button></div>
+   <button id="refreshBtn">↻ Làm mới</button>
+   <button class="dark" id="exportBtn">Xuất CSV</button>
+  </section>
+  <div class="stats"><div class="stat"><b id="eventCount">0</b><span>Hoạt động trong tuần</span></div><div class="stat"><b id="weekCount">52</b><span>Tuần trong năm</span></div><div class="stat"><b id="yearLabel">2026</b><span>Năm đang xem</span></div></div>
+  <section class="grid" id="planner"></section>
+  <p class="notice" id="roleNote"></p>
+ </section>
+</main>
+<div class="backdrop" id="eventBackdrop"><div class="modal">
+ <h2 id="eventHeading">Thêm hoạt động</h2>
+ <div class="formgrid">
+  <div class="field"><label>Ngày</label><input id="eventDate" type="date"></div>
+  <div class="field"><label>Buổi</label><select id="eventShift"><option value="MORNING">MORNING</option><option value="AFTERNOON">AFTERNOON</option><option value="EVENING">EVENING</option></select></div>
+  <div class="field"><label>Thời gian</label><input id="eventTime" placeholder="09:00 - 10:30"></div>
+  <div class="field"><label>Địa điểm / Phụ trách</label><input id="eventLocation" placeholder="Địa điểm hoặc người phụ trách"></div>
+  <div class="field full"><label>Nội dung công việc</label><textarea id="eventTitle" placeholder="Nhập nội dung công việc..."></textarea></div>
+ </div>
+ <div class="modalfoot"><button class="danger" id="deleteBtn">Xóa</button><div class="right"><button id="cancelBtn">Hủy</button><button class="primary" id="saveBtn">Lưu hoạt động</button></div></div>
+</div></div>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// 1) Paste your own Supabase Project URL and Publishable Key below.
+const SUPABASE_URL = 'https://okxruwqqeagfznyttcfi.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RXwDk6O-yQj7-pPzMP4F_w_C6nZOCo0';
+
+const $ = id => document.getElementById(id);
+const shifts = ['MORNING','AFTERNOON','EVENING'];
+const weekdays = ['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'];
+let supabase=null, currentUser=null, currentRole='viewer', events=[], activeYear=new Date().getFullYear(), activeWeek=1, editingId=null;
+
+function setStatus(msg,error=false){$('status').textContent=msg;$('status').classList.toggle('error',error)}
+function isoWeek(d){const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));const y=new Date(Date.UTC(x.getUTCFullYear(),0,1));return Math.ceil((((x-y)/86400000)+1)/7)}
+function weeksInYear(y){return isoWeek(new Date(y,11,28))}
+function mondayOf(y,w){const d=new Date(y,0,4);d.setDate(d.getDate()-((d.getDay()+6)%7)+(w-1)*7);return d}
+function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function fmt(d){return d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showPlanner(){ $('loginView').classList.add('hidden');$('plannerView').classList.remove('hidden');$('logoutBtn').hidden=false }
+function showLogin(){ $('plannerView').classList.add('hidden');$('loginView').classList.remove('hidden');$('logoutBtn').hidden=true }
+function populateYears(){const y=$('year');y.innerHTML='';for(let n=2024;n<=2035;n++)y.add(new Option(n,n));y.value=activeYear;populateWeeks()}
+function populateWeeks(){const n=weeksInYear(activeYear),w=$('week');w.innerHTML='';for(let i=1;i<=n;i++)w.add(new Option(`Tuần ${String(i).padStart(2,'0')}`,i));activeWeek=Math.min(activeWeek,n);w.value=activeWeek;$('weekCount').textContent=n}
+function currentRange(){const start=mondayOf(activeYear,activeWeek),end=new Date(start);end.setDate(end.getDate()+6);return {start,end}}
+async function loadEvents(){
+ if(!supabase||!currentUser)return;
+ const {start,end}=currentRange();
+ setStatus('Đang tải lịch...');
+ const {data,error}=await supabase.from('work_events').select('*').gte('event_date',dateKey(start)).lte('event_date',dateKey(end)).order('event_time',{ascending:true});
+ if(error){setStatus('Lỗi tải lịch',true);alert('Không tải được lịch: '+error.message);return}
+ events=data||[];setStatus(currentRole==='admin'?'Đã đăng nhập · Admin':'Đã đăng nhập · Nhân viên');render();
+}
+function render(){
+ const {start,end}=currentRange();$('range').textContent=fmt(start)+' – '+fmt(end);$('yearLabel').textContent=activeYear;
+ let html='',count=0;
+ for(let i=0;i<7;i++){
+  const d=new Date(start);d.setDate(d.getDate()+i);const dk=dateKey(d);
+  html+=`<article class="day"><div class="dayhead"><span class="dow">${weekdays[i]}</span><strong>${fmt(d)}</strong></div>`;
+  for(const sh of shifts){
+   const list=events.filter(e=>e.event_date===dk&&e.shift===sh);count+=list.length;
+   html+=`<div class="shift"><div class="shiftname">${sh}</div>${list.map(e=>`<div class="event ${currentRole==='admin'?'editable':''}" ${currentRole==='admin'?`data-edit="${e.id}"`:''}>${e.event_time?`<div class="time">${esc(e.event_time)}</div>`:''}<div class="desc">${esc(e.title)}</div>${e.location?`<div class="meta">${esc(e.location)}</div>`:''}</div>`).join('')}${currentRole==='admin'?`<button class="add" data-add="${dk}" data-shift="${sh}">＋ Thêm</button>`:''}</div>`;
+  }html+='</article>';
+ }
+ $('planner').innerHTML=html;$('eventCount').textContent=count;$('prev').disabled=activeWeek===1;$('next').disabled=activeWeek===weeksInYear(activeYear);
+ $('roleNote').textContent=currentRole==='admin'?'Bạn đang đăng nhập với quyền Admin: có thể thêm, sửa và xóa hoạt động.':'Bạn đang ở chế độ xem: liên hệ Admin nếu cần cập nhật lịch.';
+ document.querySelectorAll('[data-edit]').forEach(el=>el.onclick=()=>openEvent(el.dataset.edit));
+ document.querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>openEvent(null,el.dataset.add,el.dataset.shift));
+}
+function openEvent(id,date,shift){if(currentRole!=='admin')return;editingId=id||null;const e=events.find(x=>x.id===id)||{event_date:date,shift,time:'',location:'',title:''};$('eventHeading').textContent=id?'Sửa hoạt động':'Thêm hoạt động';$('eventDate').value=e.event_date;$('eventShift').value=e.shift;$('eventTime').value=e.event_time||'';$('eventLocation').value=e.location||'';$('eventTitle').value=e.title||'';$('deleteBtn').classList.toggle('hidden',!id);$('eventBackdrop').style.display='flex'}
+function closeEvent(){$('eventBackdrop').style.display='none'}
+$('saveBtn').onclick=async()=>{
+ const title=$('eventTitle').value.trim(),date=$('eventDate').value;if(!title||!date){alert('Vui lòng nhập ngày và nội dung công việc.');return}
+ const payload={event_date:date,shift:$('eventShift').value,event_time:$('eventTime').value.trim()||null,title,location:$('eventLocation').value.trim()||null,updated_at:new Date().toISOString()};
+ let result;
+ if(editingId)result=await supabase.from('work_events').update(payload).eq('id',editingId);
+ else result=await supabase.from('work_events').insert({...payload,created_by:currentUser.id});
+ if(result.error){alert('Không lưu được: '+result.error.message);return}
+ closeEvent();await loadEvents();
+};
+$('deleteBtn').onclick=async()=>{if(!editingId||!confirm('Bạn có chắc muốn xóa hoạt động này?'))return;const {error}=await supabase.from('work_events').delete().eq('id',editingId);if(error){alert('Không xóa được: '+error.message);return}closeEvent();await loadEvents()};
+$('cancelBtn').onclick=closeEvent;
+$('year').onchange=()=>{activeYear=+$('year').value;activeWeek=1;populateWeeks();loadEvents()};
+$('week').onchange=()=>{activeWeek=+$('week').value;loadEvents()};
+$('prev').onclick=()=>{if(activeWeek>1){activeWeek--;$('week').value=activeWeek;loadEvents()}};
+$('next').onclick=()=>{if(activeWeek<weeksInYear(activeYear)){activeWeek++;$('week').value=activeWeek;loadEvents()}};
+$('jumpDate').onchange=()=>{if(!$('jumpDate').value)return;const d=new Date($('jumpDate').value+'T12:00:00');activeYear=d.getFullYear();activeWeek=isoWeek(d);$('year').value=activeYear;populateWeeks();loadEvents()};
+$('refreshBtn').onclick=loadEvents;
+$('printBtn').onclick=()=>window.print();
+$('exportBtn').onclick=()=>{const rows=[['Date','Shift','Time','Title','Location'],...events.map(e=>[e.event_date,e.shift,e.event_time||'',e.title,e.location||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=`ISALCO-week-${activeYear}-${activeWeek}.csv`;a.click();URL.revokeObjectURL(a.href)};
+$('loginBtn').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('loginMsg').textContent='Vui lòng nhập email và mật khẩu.';return}const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error){$('loginMsg').textContent='Đăng nhập không thành công: '+error.message;return}await handleSession(data.session)};
+$('logoutBtn').onclick=async()=>{await supabase.auth.signOut();currentUser=null;currentRole='viewer';showLogin();setStatus('Đã đăng xuất')};
+async function handleSession(session){
+ if(!session){currentUser=null;showLogin();return}
+ currentUser=session.user;
+ const {data:profile,error}=await supabase.from('profiles').select('role,full_name').eq('id',currentUser.id).single();
+ if(error){alert('Không đọc được hồ sơ người dùng: '+error.message);await supabase.auth.signOut();showLogin();return}
+ currentRole=profile.role||'viewer';showPlanner();populateYears();activeWeek=isoWeek(new Date());$('week').value=activeWeek;await loadEvents();
+}
+async function init(){
+ if(SUPABASE_URL.includes('PASTE_')||SUPABASE_PUBLISHABLE_KEY.includes('PASTE_')){setStatus('Chưa cấu hình');$('loginMsg').textContent='Admin cần điền Project URL và Publishable Key vào file index.html trước khi sử dụng.';return}
+ supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+ const {data:{session}}=await supabase.auth.getSession();await handleSession(session);
+ supabase.auth.onAuthStateChange((_event,session)=>{if(!session){currentUser=null;showLogin()}});
+}
+init();
+</script>
+</body></html>
