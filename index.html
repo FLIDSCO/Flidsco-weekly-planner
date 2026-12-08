@@ -89,7 +89,13 @@ async function loadEvents(){
  const {data,error}=await supabase.from('work_events').select('*').gte('event_date',dateKey(start)).lte('event_date',dateKey(end)).order('event_time',{ascending:true});
  if(error){setStatus('Lỗi tải lịch',true);alert('Không tải được lịch: '+error.message);return}
 events=data||[];
-const {data:profile}=await supabase.from('profiles').select('full_name').eq('id',currentUser.id).maybeSingle();
+const {data:profile,error:profileError}=await supabase
+  .from('profiles')
+  .select('full_name')
+  .eq('id',currentUser.id)
+  .maybeSingle();
+
+console.log('PROFILE:', profile, 'ERROR:', profileError);
 const displayName=profile?.full_name||(currentRole==='admin'?'Admin':'Nhân viên');
 setStatus('Đã đăng nhập · '+displayName);
 render();
