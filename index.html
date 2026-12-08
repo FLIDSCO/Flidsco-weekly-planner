@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ISALCO WEEK PLAN</title>
+<title>FLIDSCO WEEK PLAN</title>
 <style>
 :root{--navy:#12304a;--blue:#176b87;--teal:#e8f2f5;--paper:#f3f6f8;--line:#dbe3e9;--ink:#1d2d3a;--muted:#657887;--gold:#e9b653;--red:#a53b36}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
@@ -88,11 +88,49 @@ main{max-width:1450px;margin:22px auto;padding:0 18px}.toolbar{background:#fff;b
 
 #planner .day.today .dayhead strong {
   color: #14536B !important;
+}
+
+/* FLIDSCO - STRONGER SHIFT COLORS */
+
+/* MORNING - BLUE */
+#planner .shift.shift-morning {
+  background: #DCEAF5 !important;
+}
+#planner .shift.shift-morning .event {
+  background: #C5DDED !important;
+  border-left: 5px solid #176B9A !important;
+}
+#planner .shift.shift-morning .shiftname {
+  color: #145477 !important;
+}
+
+/* AFTERNOON - GREEN */
+#planner .shift.shift-afternoon {
+  background: #DDEFE3 !important;
+}
+#planner .shift.shift-afternoon .event {
+  background: #C5E4D0 !important;
+  border-left: 5px solid #28784B !important;
+}
+#planner .shift.shift-afternoon .shiftname {
+  color: #21643F !important;
+}
+
+/* EVENING - PURPLE */
+#planner .shift.shift-evening {
+  background: #EAE0F3 !important;
+}
+#planner .shift.shift-evening .event {
+  background: #D9C8EA !important;
+  border-left: 5px solid #70449A !important;
+}
+#planner .shift.shift-evening .shiftname {
+  color: #5E367F !important;
 }</style>
 </head>
 <body>
 <header>
- <div class="brand"><small>Annual work schedule</small><h1>ISALCO WEEK PLAN</h1><p>Weekly Schedule · Crew & Office Operations</p></div>
+ <div class="brand"><small>Annual work schedule</small><h1>FLIDSCO WEEK PLAN</h1><p>Weekly Schedule · Crew & Office Operations</p></div>
  <div class="actions"><span class="status" id="status">Chưa kết nối</span><button class="outline" id="logoutBtn" hidden>Đăng xuất</button><button class="outline" id="printBtn">In lịch</button></div>
 </header>
 <main>
