@@ -88,7 +88,11 @@ async function loadEvents(){
  setStatus('Đang tải lịch...');
  const {data,error}=await supabase.from('work_events').select('*').gte('event_date',dateKey(start)).lte('event_date',dateKey(end)).order('event_time',{ascending:true});
  if(error){setStatus('Lỗi tải lịch',true);alert('Không tải được lịch: '+error.message);return}
- events=data||[];setStatus(currentRole==='admin'?'Đã đăng nhập · Admin':'Đã đăng nhập · Nhân viên');render();
+events=data||[];
+const {data:profile}=await supabase.from('profiles').select('full_name').eq('id',currentUser.id).maybeSingle();
+const displayName=profile?.full_name||(currentRole==='admin'?'Admin':'Nhân viên');
+setStatus('Đã đăng nhập · '+displayName);
+render();
 }
 function render(){
  const {start,end}=currentRange();$('range').textContent=fmt(start)+' – '+fmt(end);$('yearLabel').textContent=activeYear;
