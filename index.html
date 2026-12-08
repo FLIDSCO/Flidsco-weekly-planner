@@ -18,6 +18,36 @@ main{max-width:1450px;margin:22px auto;padding:0 18px}.toolbar{background:#fff;b
 .backdrop{position:fixed;inset:0;background:#071a2bb3;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal{background:#fff;width:min(540px,100%);border-radius:16px;padding:20px;box-shadow:0 18px 60px #071a2b55}.modal h2{margin:0 0 14px;color:var(--navy)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formgrid .field.full{grid-column:1/-1}textarea{min-height:90px;resize:vertical}.modalfoot{display:flex;justify-content:space-between;gap:8px;margin-top:16px}.modalfoot .right{display:flex;gap:8px}.hidden{display:none!important}.loginbox{max-width:420px;margin:40px auto;background:white;border:1px solid var(--line);border-radius:16px;padding:24px}.loginbox h2{margin-top:0;color:var(--navy)}.loginbox .field{margin:12px 0}.loginbox button{width:100%}
 @media(max-width:850px){header{align-items:flex-start;flex-direction:column}.weeknav{margin-left:0;width:100%;justify-content:space-between}.grid{grid-template-columns:repeat(7,180px)}}
 @media print{header .actions,.toolbar .weeknav,.admin-only,.notice{display:none!important}body{background:white}.grid{grid-template-columns:repeat(7,1fr);gap:4px}.day{min-width:0;break-inside:avoid}.shift{min-height:90px;padding:5px}.event{font-size:10px}main{max-width:none;margin:8px;padding:0}}
+
+/* ISALCO CORPORATE MODERN - SHIFT COLORS */
+
+/* Morning - Corporate Blue */
+.shift.shift-morning {
+  background: #F3F8FC;
+}
+.shift.shift-morning .event {
+  background: #E5F1F8;
+  border-left-color: #287596;
+}
+
+/* Afternoon - Soft Green */
+.shift.shift-afternoon {
+  background: #F3F8F5;
+}
+.shift.shift-afternoon .event {
+  background: #E5F2EB;
+  border-left-color: #438467;
+}
+
+/* Evening - Elegant Purple */
+.shift.shift-evening {
+  background: #F7F4FA;
+}
+.shift.shift-evening .event {
+  background: #EFE9F6;
+  border-left-color: #8063A3;
+}
+
 </style>
 </head>
 <body>
@@ -108,7 +138,7 @@ function render(){
   html+=`<article class="day"><div class="dayhead"><span class="dow">${weekdays[i]}</span><strong>${fmt(d)}</strong></div>`;
   for(const sh of shifts){
    const list=events.filter(e=>e.event_date===dk&&e.shift===sh);count+=list.length;
-   html+=`<div class="shift"><div class="shiftname">${sh}</div>${list.map(e=>`<div class="event ${currentRole==='admin'?'editable':''}" ${currentRole==='admin'?`data-edit="${e.id}"`:''}>${e.event_time?`<div class="time">${esc(e.event_time)}</div>`:''}<div class="desc">${esc(e.title)}</div>${e.location?`<div class="meta">${esc(e.location)}</div>`:''}</div>`).join('')}${currentRole==='admin'?`<button class="add" data-add="${dk}" data-shift="${sh}">＋ Thêm</button>`:''}</div>`;
+   html+=`<div class="shift shift-${sh.toLowerCase()}"><div class="shiftname">${sh}</div>${list.map(e=>`<div class="event ${currentRole==='admin'?'editable':''}" ${currentRole==='admin'?`data-edit="${e.id}"`:''}>${e.event_time?`<div class="time">${esc(e.event_time)}</div>`:''}<div class="desc">${esc(e.title)}</div>${e.location?`<div class="meta">${esc(e.location)}</div>`:''}</div>`).join('')}${currentRole==='admin'?`<button class="add" data-add="${dk}" data-shift="${sh}">＋ Thêm</button>`:''}</div>`;
   }html+='</article>';
  }
  $('planner').innerHTML=html;$('eventCount').textContent=count;$('prev').disabled=activeWeek===1;$('next').disabled=activeWeek===weeksInYear(activeYear);
