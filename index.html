@@ -191,9 +191,15 @@ main{max-width:1450px;margin:22px auto;padding:0 18px}.toolbar{background:#fff;b
   <div class="field"><label>Địa điểm / Phụ trách</label><input id="eventLocation" placeholder="Địa điểm hoặc người phụ trách"></div>
   <div class="field full"><label>Nội dung công việc</label><textarea id="eventTitle" placeholder="Nhập nội dung công việc..."></textarea></div>
    <div class="field full">
-  <label>Hình ảnh đính kèm</label>
-  <input id="eventImage" type="file" accept="image/*">
-  <img id="imagePreview" style="display:none;max-width:100%;max-height:220px;margin-top:10px;border-radius:10px;object-fit:contain;">
+  <div id="imageDropZone" style="border:2px dashed #2684A5;border-radius:12px;padding:20px;text-align:center;background:#f2f8fb;cursor:pointer;">
+  <div style="font-size:30px;">📷</div>
+  <strong>Kéo và thả ảnh vào đây</strong>
+  <p style="color:#657887;margin:8px 0;">Hoặc chọn ảnh từ máy tính</p>
+  <button type="button" class="primary" onclick="document.getElementById('eventImage').click()">+ Chọn ảnh</button>
+  <p style="font-size:12px;color:#657887;">Bạn cũng có thể dán ảnh bằng Ctrl + V</p>
+</div>
+<input id="eventImage" type="file" accept="image/*" style="display:none;">
+<img id="imagePreview" style="display:none;max-width:100%;max-height:220px;margin-top:10px;border-radius:10px;object-fit:contain;">
 </div>
  </div>
  <div class="modalfoot"><button class="danger" id="deleteBtn">Xóa</button><div class="right"><button id="cancelBtn">Hủy</button><button class="primary" id="saveBtn">Lưu hoạt động</button></div></div>
@@ -219,6 +225,52 @@ const $ = id => document.getElementById(id);
   preview.src = URL.createObjectURL(file);
   preview.style.display = 'block';
 });
+  
+// Drag & Drop and Paste Image
+const imageDropZone = $('imageDropZone');
+
+function loadImageFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+
+  const dt = new DataTransfer();
+  dt.items.add(file);
+  $('eventImage').files = dt.files;
+  $('eventImage').dispatchEvent(
+    new Event('change', { bubbles: true })
+  );
+}
+
+imageDropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  imageDropZone.style.background = '#DCEEF7';
+});
+
+imageDropZone.addEventListener('dragleave', () => {
+  imageDropZone.style.background = '#f2f8fb';
+});
+
+imageDropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  imageDropZone.style.background = '#f2f8fb';
+  loadImageFile(e.dataTransfer.files[0]);
+});
+
+document.addEventListener('paste', e => {
+  const backdrop = $('eventBackdrop');
+  if (getComputedStyle(backdrop).display === 'none') return;
+
+  const items = e.clipboardData?.items;
+  if (!items) return;
+
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      e.preventDefault();
+      loadImageFile(item.getAsFile());
+      break;
+    }
+  }
+});
+
 const shifts = ['MORNING','AFTERNOON','EVENING'];
 const weekdays = ['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'];
 let supabase=null, currentUser=null, currentRole='viewer', events=[], activeYear=new Date().getFullYear(), activeWeek=1, editingId=null;
