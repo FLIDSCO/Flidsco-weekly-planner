@@ -371,7 +371,6 @@ $('saveBtn').onclick=async()=>{
   await loadEvents();
 };
 
-};
 $('deleteBtn').onclick=async()=>{if(!editingId||!confirm('Bạn có chắc muốn xóa hoạt động này?'))return;const {error}=await supabase.from('work_events').delete().eq('id',editingId);if(error){alert('Không xóa được: '+error.message);return}closeEvent();await loadEvents()};
 $('cancelBtn').onclick=closeEvent;
 $('year').onchange=()=>{activeYear=+$('year').value;activeWeek=1;populateWeeks();loadEvents()};
