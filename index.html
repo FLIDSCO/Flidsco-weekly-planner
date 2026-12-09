@@ -200,6 +200,18 @@ main{max-width:1450px;margin:22px auto;padding:0 18px}.toolbar{background:#fff;b
 </div>
 <input id="eventImage" type="file" accept="image/*" style="display:none;">
 <img id="imagePreview" style="display:none;max-width:100%;max-height:220px;margin-top:10px;border-radius:10px;object-fit:contain;">
+     <div class="field full" style="margin-top:12px;">
+  <label>📎 Tài liệu đính kèm</label>
+  <div id="fileDropZone" style="border:2px dashed #2684A5;border-radius:12px;padding:18px;text-align:center;background:#f2f8fb;cursor:pointer;">
+    <div style="font-size:28px;">📁</div>
+    <strong>Kéo và thả tài liệu vào đây</strong>
+    <p style="color:#657887;margin:8px 0;">Hoặc chọn file từ máy tính</p>
+    <button type="button" class="primary" onclick="document.getElementById('eventFiles').click()">+ Chọn tài liệu</button>
+    <p style="font-size:12px;color:#657887;">Có thể chọn nhiều file cùng lúc</p>
+  </div>
+  <input id="eventFiles" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" style="display:none;">
+  <div id="fileList" style="margin-top:10px;font-size:13px;"></div>
+</div>
 </div>
  </div>
  <div class="modalfoot"><button class="danger" id="deleteBtn">Xóa</button><div class="right"><button id="cancelBtn">Hủy</button><button class="primary" id="saveBtn">Lưu hoạt động</button></div></div>
@@ -270,7 +282,69 @@ document.addEventListener('paste', e => {
     }
   }
 });
+// Document attachment: select, drag & drop
+let selectedEventFiles = [];
 
+const fileDropZone = $('fileDropZone');
+const eventFilesInput = $('eventFiles');
+const fileList = $('fileList');
+
+function renderFileList() {
+  fileList.innerHTML = '';
+
+  selectedEventFiles.forEach((file, index) => {
+    const item = document.createElement('div');
+    item.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:7px 10px;margin-top:5px;background:#fff;border:1px solid #ddd;border-radius:7px;';
+
+    const name = document.createElement('span');
+    name.textContent = '📄 ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+    name.style.cssText = 'overflow-wrap:anywhere;';
+
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = '✕';
+    remove.style.cssText = 'color:#c0392b;border:0;background:none;cursor:pointer;padding:5px;';
+    remove.onclick = () => {
+      selectedEventFiles.splice(index, 1);
+      renderFileList();
+    };
+
+    item.append(name, remove);
+    fileList.appendChild(item);
+  });
+}
+
+function addEventFiles(files) {
+  Array.from(files).forEach(file => {
+    if (!selectedEventFiles.some(f =>
+      f.name === file.name && f.size === file.size && f.lastModified === file.lastModified
+    )) {
+      selectedEventFiles.push(file);
+    }
+  });
+
+  renderFileList();
+}
+
+eventFilesInput.addEventListener('change', e => {
+  addEventFiles(e.target.files);
+  eventFilesInput.value = '';
+});
+
+fileDropZone.addEventListener('dragover', e => {
+  e.preventDefault();
+  fileDropZone.style.background = '#DCEEF7';
+});
+
+fileDropZone.addEventListener('dragleave', () => {
+  fileDropZone.style.background = '#f2f8fb';
+});const file=$('eventImage').files[0];
+
+fileDropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  fileDropZone.style.background = '#f2f8fb';
+  addEventFiles(e.dataTransfer.files);
+});
 const shifts = ['MORNING','AFTERNOON','EVENING'];
 const weekdays = ['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'];
 let supabase=null, currentUser=null, currentRole='viewer', events=[], activeYear=new Date().getFullYear(), activeWeek=1, editingId=null;
@@ -419,6 +493,42 @@ $('saveBtn').onclick=async()=>{
     }
   }
 
+  // Upload attached documents
+if (selectedEventFiles.length > 0) {
+  for (const file of selectedEventFiles) {
+    const safeName = file.name.replace(/[^\w.\-]/g, '_');
+    const filePath = savedEvent.id + '/' + Date.now() + '_' + safeName;
+
+    const { error: uploadError } = await supabase.storage
+      .from('Flidsco-event-files')
+      .upload(filePath, file, {
+        contentType: file.type || 'application/octet-stream'
+      });
+
+    if (uploadError) {
+      alert('Không tải được tài liệu: ' + file.name + '. ' + uploadError.message);
+      return;
+    }
+
+    const { error: recordError } = await supabase
+      .from('work_event_files')
+      .insert({
+        event_id: savedEvent.id,
+        file_path: filePath,
+        file_name: file.name,
+        mime_type: file.type || null,
+        file_size: file.size,
+        uploaded_by: currentUser.id
+      });
+
+    if (recordError) {
+      alert('Tài liệu đã tải lên nhưng chưa liên kết được: ' + recordError.message);
+      return;
+    }
+  }
+
+  selectedEventFiles = [];
+}
   closeEvent();
   await loadEvents();
 };
