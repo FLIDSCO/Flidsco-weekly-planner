@@ -449,7 +449,36 @@ html+=`<div class="shift shift-${sh.toLowerCase()}"><div class="shiftname">${sh}
  document.querySelectorAll('[data-edit]').forEach(el=>el.onclick=()=>openEvent(el.dataset.edit));
  document.querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>openEvent(null,el.dataset.add,el.dataset.shift));
 }
-function openEvent(id,date,shift){if(currentRole!=='admin')return;editingId=id||null;const e=events.find(x=>x.id===id)||{event_date:date,shift,time:'',location:'',title:''};$('eventHeading').textContent=id?'Sửa hoạt động':'Thêm hoạt động';$('eventDate').value=e.event_date;$('eventShift').value=e.shift;$('eventTime').value=e.event_time||'';$('eventLocation').value=e.location||'';$('eventTitle').value=e.title||'';$('deleteBtn').classList.toggle('hidden',!id);$('eventBackdrop').style.display='flex'}
+
+function openEvent(id, date, shift) {
+  if (currentRole !== 'admin') return;
+
+  // Reset ảnh cũ trước khi mở cửa sổ
+  $('eventImage').value = '';
+  $('imagePreview').src = '';
+  $('imagePreview').style.display = 'none';
+
+  editingId = id || null;
+
+  const e = events.find(x => x.id === id) || {
+    event_date: date,
+    shift: shift,
+    event_time: '',
+    location: '',
+    title: ''
+  };
+
+  $('eventHeading').textContent = id ? 'Sửa hoạt động' : 'Thêm hoạt động';
+  $('eventDate').value = e.event_date || '';
+  $('eventShift').value = e.shift || 'MORNING';
+  $('eventTime').value = e.event_time || '';
+  $('eventLocation').value = e.location || '';
+  $('eventTitle').value = e.title || '';
+
+  $('deleteBtn').classList.toggle('hidden', !id);
+  $('eventBackdrop').style.display = 'flex';
+}
+
 function closeEvent(){$('eventBackdrop').style.display='none'}
 
 $('saveBtn').onclick=async()=>{
