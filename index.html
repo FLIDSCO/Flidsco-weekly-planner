@@ -390,7 +390,37 @@ if(events.length){
     }
   }
 }
-const {data:profile,error:profileError}=await supabase
+
+// Load documents linked to events
+if (events.length) {
+  const { data: fileRows, error: fileLoadError } = await supabase
+    .from('work_event_files')
+    .select('event_id, file_path, file_name, mime_type, file_size')
+    .in('event_id', events.map(e => e.id));
+
+  if (fileLoadError) {
+    console.error('Document loading error:', fileLoadError);
+  } else {
+    for (const file of (fileRows || [])) {
+      const { data: urlData, error: urlError } = await supabase
+        .storage
+        .from('Flidsco-event-files')
+        .createSignedUrl(file.file_path, 3600);
+
+      const event = events.find(e => e.id === file.event_id);
+
+      if (event && urlData && !urlError) {
+        if (!event.files) event.files = [];
+        event.files.push({
+          ...file,
+          url: urlData.signedUrl
+        });
+      }
+    }
+  }
+}
+
+  const {data:profile,error:profileError}=await supabase
   .from('profiles')
   .select('full_name')
   .eq('id',currentUser.id)
