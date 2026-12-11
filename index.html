@@ -439,8 +439,9 @@ function render(){
   html+=`<article class="day ${dk===dateKey(new Date())?'today':''}"><div class="dayhead"><span class="dow">${weekdays[i]}</span><strong>${fmt(d)}</strong></div>`;
   for(const sh of shifts){
    const list=events.filter(e=>e.event_date===dk&&e.shift===sh);count+=list.length;
-   html+=`<div class="shift shift-${sh.toLowerCase()}"><div class="shiftname">${sh}</div>${list.map(e=>`<div class="event ${currentRole==='admin'?'editable':''}" ${currentRole==='admin'?`data-edit="${e.id}"`:''}>${e.event_time?`<div class="time">${esc(e.event_time)}</div>`:''}<div class="desc">${esc(e.title)}</div>${e.image_url?'<a href="'+e.image_url+'" target="_blank"><img src="'+e.image_url+'" class="event-image" alt="Ảnh hoạt động"></a>':''}${e.location?'<div class="meta">'+esc(e.location)+'</div>':''}
-${e.files?.length?`<div class="meta">${e.files.map(f=>`<span style="display:block;margin:3px 0;"><a href="${f.url}" target="_blank" rel="noopener">📎 ${esc(f.file_name)}</a>${currentRole==='admin'?` <button type="button" onclick="deleteEventFile('${f.file_path}','${e.id}')" style="color:red;border:0;background:none;cursor:pointer;">×</button>`:''}</span>`).join('')}</div>`:''}
+   
+html+=`<div class="shift shift-${sh.toLowerCase()}"><div class="shiftname">${sh}</div>${list.map(e=>`<div class="event ${currentRole==='admin'?'editable':''}" ${currentRole==='admin'?`data-edit="${e.id}"`:''}>${e.event_time?`<div class="time">${esc(e.event_time)}</div>`:''}<div class="desc">${esc(e.title)}</div>${e.image_url?'<a href="'+e.image_url+'" target="_blank"><img src="'+e.image_url+'" class="event-image" alt="Ảnh hoạt động"></a>':''}${e.location?`<div class="meta">${esc(e.location)}</div>`:''}${e.files?.length?`<div class="meta">${e.files.map(f=>`<span style="display:block;margin:3px 0;"><a href="${f.url}" target="_blank" rel="noopener">${esc(f.file_name)}</a>${currentRole==='admin'?` <button type="button" data-delete-file="${f.file_path}" style="color:red;border:0;background:none;cursor:pointer;">×</button>`:''}</span>`).join('')}</div>`:''}</div>`).join('')}</div>`;
+
   }html+='</article>';
  }
  $('planner').innerHTML=html;$('eventCount').textContent=count;$('prev').disabled=activeWeek===1;$('next').disabled=activeWeek===weeksInYear(activeYear);
