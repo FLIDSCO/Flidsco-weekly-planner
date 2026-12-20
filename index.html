@@ -4,353 +4,342 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FLIDSCO WEEK PLAN</title>
 <style>
-:root{--navy:#12304a;--blue:#176b87;--teal:#e8f2f5;--paper:#f3f6f8;--line:#dbe3e9;--ink:#1d2d3a;--muted:#657887;--gold:#e9b653;--red:#a53b36}
-*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
-header{background:linear-gradient(115deg,#102c45,#1d617b);color:#fff;padding:20px max(18px,calc((100% - 1450px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand small{font-size:10px;letter-spacing:2px;opacity:.75;text-transform:uppercase}.brand h1{margin:3px 0;font-size:25px;letter-spacing:.3px}.brand p{margin:0;color:#d6e5ec;font-size:12px}
-.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}button{border:0;border-radius:9px;padding:10px 13px;font-weight:650;cursor:pointer;background:#eaf1f5;color:#17364d}button.primary{background:var(--gold);color:#302918}button.dark{background:#244e67;color:#fff}button.outline{background:transparent;border:1px solid #ffffff70;color:#fff}button.danger{background:#fae9e8;color:var(--red)}button:disabled{opacity:.4;cursor:not-allowed}
-main{max-width:1450px;margin:22px auto;padding:0 18px}.toolbar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;display:flex;align-items:end;gap:12px;flex-wrap:wrap;box-shadow:0 4px 15px #18364a08}
-.field{display:flex;flex-direction:column;gap:5px}.field label{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);font-weight:800}select,input,textarea{font:inherit;border:1px solid #cbd7df;border-radius:8px;padding:9px 10px;background:#fff;color:var(--ink)}.weeknav{margin-left:auto;display:flex;align-items:center;gap:8px}.weeknav strong{min-width:170px;text-align:center;color:var(--navy)}
-.stats{display:flex;gap:10px;margin:14px 0}.stat{background:#fff;border:1px solid var(--line);padding:9px 14px;border-radius:11px;min-width:120px}.stat b{display:block;color:var(--navy);font-size:19px}.stat span{font-size:11px;color:var(--muted)}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(155px,1fr));gap:9px;overflow-x:auto;padding-bottom:8px}.day{background:#fff;border:1px solid var(--line);border-radius:12px;min-width:155px;overflow:hidden;box-shadow:0 4px 15px #18364a08}.dayhead{padding:11px;background:#eaf2f6;border-bottom:1px solid var(--line)}.dayhead .dow{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--blue);font-weight:800}.dayhead strong{display:block;font-size:17px;color:var(--navy)}
-.shift{padding:9px;border-bottom:1px solid #edf1f4;min-height:112px}.shift:last-child{border:0}.shiftname{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--muted);margin-bottom:6px}.event{background:#f0f7fa;border-left:3px solid var(--blue);padding:7px 8px;border-radius:7px;margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}.event.editable{cursor:pointer}.event.editable:hover{background:#e3f0f4}.event .time{font-size:10px;font-weight:800;color:var(--blue)}.event .desc{font-size:12px;margin-top:2px}.event .meta{font-size:10px;color:var(--muted);margin-top:4px}.add{width:100%;background:transparent;color:#81929f;padding:5px;border:1px dashed #d2dde5;font-size:11px}.add:hover{background:#f5f9fb;color:var(--blue)}
-.status{font-size:11px;color:#e6f2f5;padding:6px 9px;border:1px solid #ffffff55;border-radius:20px}.status.error{color:#ffe0dd;border-color:#ffaaa0}.notice{font-size:12px;color:var(--muted);margin:13px 2px}.empty{background:white;border:1px dashed var(--line);padding:35px;text-align:center;border-radius:14px;color:var(--muted)}
-.backdrop{position:fixed;inset:0;background:#071a2bb3;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal{background:#fff;width:min(540px,100%);border-radius:16px;padding:20px;box-shadow:0 18px 60px #071a2b55}.modal h2{margin:0 0 14px;color:var(--navy)}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formgrid .field.full{grid-column:1/-1}textarea{min-height:90px;resize:vertical}.modalfoot{display:flex;justify-content:space-between;gap:8px;margin-top:16px}.modalfoot .right{display:flex;gap:8px}.hidden{display:none!important}.loginbox{max-width:420px;margin:40px auto;background:white;border:1px solid var(--line);border-radius:16px;padding:24px}.loginbox h2{margin-top:0;color:var(--navy)}.loginbox .field{margin:12px 0}.loginbox button{width:100%}
-@media(max-width:850px){header{align-items:flex-start;flex-direction:column}.weeknav{margin-left:0;width:100%;justify-content:space-between}.grid{grid-template-columns:repeat(7,180px)}}
-@media print{header .actions,.toolbar .weeknav,.admin-only,.notice{display:none!important}body{background:white}.grid{grid-template-columns:repeat(7,1fr);gap:4px}.day{min-width:0;break-inside:avoid}.shift{min-height:90px;padding:5px}.event{font-size:10px}main{max-width:none;margin:8px;padding:0}}
+/* =========================================================
+   FLIDSCO WEEK PLAN — Corporate Modern theme
+   Chỉnh màu chủ đạo tại :root (một chỗ duy nhất)
+   ========================================================= */
+:root{
+  --navy:#0f2a44; --navy-2:#1a5c78; --blue:#176b87;
+  --gold:#e9b653; --gold-dark:#b98a24; --gold-soft:#fdf4dd;
+  --paper:#eef2f6; --card:#ffffff; --line:#dbe3ea; --line-soft:#e9eef3;
+  --ink:#1b2b38; --muted:#64788a; --red:#b23b35; --red-soft:#fbeceb; --green:#2e9d63;
 
-/* ISALCO CORPORATE MODERN - SHIFT COLORS */
+  /* Màu theo buổi */
+  --m-bg:#e4eff8; --m-accent:#1f6fa3; --m-ink:#14506f;   /* Morning   */
+  --a-bg:#e3f2e9; --a-accent:#2a7d4f; --a-ink:#1f5e3b;   /* Afternoon */
+  --e-bg:#eee6f6; --e-accent:#6d4597; --e-ink:#55337a;   /* Evening   */
 
-/* Morning - Corporate Blue */
-.shift.shift-morning {
-  background: #F3F8FC;
+  --radius:14px; --shadow:0 1px 2px #0f2a440a,0 6px 18px #0f2a440d;
 }
-.shift.shift-morning .event {
-  background: #E5F1F8;
-  border-left-color: #287596;
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+.hidden{display:none!important}
+
+/* ---------- Header ---------- */
+header{background:linear-gradient(115deg,#0d2640 0%,#14425e 55%,#1d6a86 100%);color:#fff;padding:18px max(18px,calc((100% - 1480px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--gold),#f4d68b 50%,transparent)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:22px;box-shadow:0 4px 14px #0006;flex:none}
+.brand small{display:block;font-size:10px;letter-spacing:2.2px;opacity:.7;text-transform:uppercase}
+.brand h1{margin:1px 0;font-size:24px;letter-spacing:.4px;line-height:1.15}
+.brand p{margin:0;color:#cfe1ea;font-size:12px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.status{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:#e6f2f5;padding:6px 11px;border:1px solid #ffffff40;border-radius:20px;background:#ffffff12}
+.status::before{content:"";width:8px;height:8px;border-radius:50%;background:#9fb3c0}
+.status.ok::before{background:#4ade80;box-shadow:0 0 0 3px #4ade8033}
+.status.error{color:#ffe0dd;border-color:#ffaaa0}.status.error::before{background:#ff7b6e}
+
+/* ---------- Buttons & fields ---------- */
+button{font:inherit;border:0;border-radius:9px;padding:9px 13px;font-weight:650;cursor:pointer;background:#e8eff4;color:#17364d;transition:background .15s,transform .05s,box-shadow .15s}
+button:hover{background:#dce7ee}
+button:active{transform:translateY(1px)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold-dark);outline-offset:2px}
+button.primary{background:var(--gold);color:#2e2615}button.primary:hover{background:#e0a93f}
+button.dark{background:var(--navy-2);color:#fff}button.dark:hover{background:#154b63}
+button.outline{background:transparent;border:1px solid #ffffff66;color:#fff}button.outline:hover{background:#ffffff1a}
+button.danger{background:var(--red-soft);color:var(--red)}button.danger:hover{background:#f6dcda}
+button.ghost{background:transparent;color:var(--muted)}button.ghost:hover{background:#eef3f6;color:var(--ink)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:10px;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);font-weight:800}
+select,input,textarea{font:inherit;border:1px solid #cbd7df;border-radius:9px;padding:9px 11px;background:#fff;color:var(--ink);min-height:40px}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+
+/* ---------- Layout ---------- */
+main{max-width:1480px;margin:20px auto;padding:0 18px}
+.toolbar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow)}
+/* Ô chọn Năm / Tuần / Ngày — giữ điểm nhấn vàng nhưng nhẹ nhàng hơn */
+#year,#week,#jumpDate{background:var(--gold-soft);border:1.5px solid var(--gold);color:var(--navy);font-weight:750}
+#year:hover,#week:hover,#jumpDate:hover{border-color:var(--gold-dark)}
+.weeknav{margin-left:auto;display:flex;align-items:center;gap:6px;background:#f3f7fa;border:1px solid var(--line);border-radius:12px;padding:4px}
+.weeknav button{background:#fff;box-shadow:0 1px 2px #0f2a4414}
+.weeknav button:hover{background:#eef4f8}
+.weeknav strong{min-width:190px;text-align:center;color:var(--navy);font-size:14px;letter-spacing:.2px}
+#todayBtn{background:var(--navy);color:#fff}#todayBtn:hover{background:#163b5c}
+.tools{display:flex;gap:8px}
+
+.stats{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+.stat{background:var(--card);border:1px solid var(--line);padding:9px 14px;border-radius:12px;min-width:130px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
+.stat .ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#e8f1f6;font-size:15px}
+.stat b{display:block;color:var(--navy);font-size:18px;line-height:1.1}
+.stat span{font-size:11px;color:var(--muted)}
+.legend{margin-left:auto;display:flex;gap:12px;align-items:center;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* ---------- Week grid ---------- */
+.grid{display:grid;grid-template-columns:repeat(7,minmax(175px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px;align-items:start}
+.day{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);min-width:175px}
+.dayhead{padding:11px 12px;background:#f4f8fb;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.dayhead .dow{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1.2px;color:var(--blue);font-weight:800}
+.dayhead strong{display:block;font-size:16px;color:var(--navy)}
+.daycount{font-size:10px;font-weight:800;color:var(--muted);background:#e6edf2;border-radius:20px;padding:2px 8px;white-space:nowrap}
+.day.weekend .dayhead .dow{color:#b5552f}
+.day.today{border:2px solid var(--gold);box-shadow:0 0 0 4px #e9b65326,var(--shadow)}
+.day.today .dayhead{background:linear-gradient(115deg,var(--navy),var(--navy-2));border-bottom-color:transparent}
+.day.today .dayhead strong{color:#fff}.day.today .dayhead .dow{color:#f4d68b}
+.day.today .daycount{background:var(--gold);color:var(--navy)}
+
+.shift{padding:8px 9px 10px;border-top:1px solid #ffffffa0;min-height:62px}
+.shifthead{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.shiftname{font-size:10px;font-weight:800;letter-spacing:1px}
+.shift-morning{background:var(--m-bg)}  .shift-morning .shiftname{color:var(--m-ink)}
+.shift-afternoon{background:var(--a-bg)}.shift-afternoon .shiftname{color:var(--a-ink)}
+.shift-evening{background:var(--e-bg)}  .shift-evening .shiftname{color:var(--e-ink)}
+
+/* Nút thêm nhỏ gọn ở góc mỗi buổi */
+.add-event-btn{padding:3px 9px;font-size:11px;font-weight:700;border-radius:20px;background:#ffffffb3;color:var(--muted);border:1px dashed #9fb1bf}
+.add-event-btn:hover{background:#fff;color:var(--navy);border-style:solid;border-color:var(--gold-dark)}
+
+/* Thẻ hoạt động */
+.event{background:#fff;border-left:4px solid var(--m-accent);padding:7px 9px;border-radius:8px;margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 2px #0f2a4414;transition:box-shadow .15s,transform .15s}
+.shift-afternoon .event{border-left-color:var(--a-accent)}
+.shift-evening .event{border-left-color:var(--e-accent)}
+.event.editable{cursor:pointer}
+.event.editable:hover{box-shadow:0 4px 14px #0f2a4424;transform:translateY(-1px)}
+.event .time{display:inline-block;font-size:10.5px;font-weight:800;color:#fff;background:var(--m-accent);border-radius:5px;padding:1px 6px;margin-bottom:3px}
+.shift-afternoon .event .time{background:var(--a-accent)}
+.shift-evening .event .time{background:var(--e-accent)}
+.event .desc{font-size:12.5px;line-height:1.45;color:var(--ink)}
+.event .meta{font-size:11px;color:var(--muted);margin-top:5px;white-space:normal}
+.event .files{margin-top:6px;border-top:1px dashed var(--line);padding-top:5px;white-space:normal}
+.event .file{display:flex;align-items:center;gap:4px;font-size:11px;margin:2px 0}
+.event .file a{text-decoration:none;overflow-wrap:anywhere}.event .file a:hover{text-decoration:underline}
+.event .file button{padding:0 5px;background:none;color:var(--red);font-size:14px;line-height:1}
+.event-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:5px;margin-top:7px}
+.event-images.single{grid-template-columns:1fr}
+.event-image{display:block;width:100%;max-height:150px;border-radius:7px;object-fit:cover;background:#f2f5f8;cursor:zoom-in}
+.event-images.single .event-image{object-fit:contain;max-height:170px}
+
+.notice{font-size:12px;color:var(--muted);margin:13px 2px}
+
+/* ---------- Login ---------- */
+.loginbox{max-width:420px;margin:48px auto;background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:0 18px 50px #0f2a441f;border-top:4px solid var(--gold)}
+.loginbox h2{margin:0 0 4px;color:var(--navy)}
+.loginbox .sub{color:var(--muted);margin:0 0 8px}
+.loginbox .field{margin:14px 0}
+.loginbox button{width:100%;padding:11px;margin-top:4px}
+#loginMsg{color:var(--red)}
+
+/* ---------- Modal ---------- */
+.backdrop{position:fixed;inset:0;background:#071a2bb3;display:none;align-items:center;justify-content:center;padding:16px;z-index:10;backdrop-filter:blur(2px)}
+.modal{background:#fff;width:min(640px,100%);max-height:calc(100vh - 32px);border-radius:18px;box-shadow:0 18px 60px #071a2b55;display:flex;flex-direction:column;overflow:hidden}
+.modalhead{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line-soft)}
+.modalhead h2{margin:0;color:var(--navy);font-size:19px}
+.modalhead .x{background:none;font-size:22px;line-height:1;padding:4px 10px;color:var(--muted)}
+.modalbody{padding:16px 20px;overflow-y:auto}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.formgrid .full{grid-column:1/-1}
+.drops{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dropzone{border:2px dashed #8fbfd1;border-radius:12px;padding:14px;text-align:center;background:#f4f9fb;cursor:pointer;transition:background .15s,border-color .15s}
+.dropzone:hover,.dropzone.drag{background:#e3f0f6;border-color:var(--blue)}
+.dropzone .big{font-size:24px;line-height:1}
+.dropzone strong{display:block;margin:4px 0 2px;font-size:13px;color:var(--navy)}
+.dropzone p{margin:2px 0 8px;font-size:11.5px;color:var(--muted)}
+.dropzone button{padding:6px 11px;font-size:12px}
+#imagePreview{display:none;max-width:100%;max-height:200px;margin-top:10px;border-radius:10px;object-fit:contain}
+#fileList{margin-top:8px;font-size:13px}
+.fileitem{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;margin-top:5px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.fileitem span{overflow-wrap:anywhere}
+.fileitem button{color:var(--red);background:none;padding:2px 6px}
+.modalfoot{display:flex;justify-content:space-between;gap:8px;padding:14px 20px;border-top:1px solid var(--line-soft);background:#fafcfd}
+.modalfoot .right{display:flex;gap:8px;margin-left:auto}
+
+/* ---------- Responsive ---------- */
+@media(max-width:1000px){
+  .weeknav{margin-left:0;order:5;width:100%;justify-content:space-between}
+  .weeknav strong{min-width:0;flex:1}
+}
+@media(max-width:760px){
+  header{align-items:flex-start;flex-direction:column;padding:16px}
+  .brand h1{font-size:20px}
+  main{padding:0 10px;margin-top:14px}
+  .toolbar{padding:12px}
+  .toolbar .field{flex:1;min-width:120px}
+  .tools{width:100%}.tools button{flex:1}
+  .legend{margin-left:0}
+  /* Trên điện thoại: các ngày xếp dọc, không phải kéo ngang */
+  .grid{grid-template-columns:1fr;overflow:visible}
+  .day{min-width:0}
+  .formgrid,.drops{grid-template-columns:1fr}
+  .modal{max-height:calc(100vh - 16px)}
+  .backdrop{padding:8px}
 }
 
-/* Afternoon - Soft Green */
-.shift.shift-afternoon {
-  background: #F3F8F5;
+/* ---------- Print ---------- */
+@media print{
+  header .actions,.toolbar,.stats,.notice,.add-event-btn,.event .file button{display:none!important}
+  header{padding:8px 0;background:none;color:#000}header::after{display:none}.brand p,.brand small{color:#333}
+  .logo{box-shadow:none}
+  body{background:#fff}
+  main{max-width:none;margin:6px;padding:0}
+  .grid{grid-template-columns:repeat(7,1fr);gap:4px;overflow:visible}
+  .day{min-width:0;break-inside:avoid;box-shadow:none}
+  .day.today{box-shadow:none}
+  .shift{min-height:50px;padding:4px}
+  .event{font-size:10px;box-shadow:none}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
-.shift.shift-afternoon .event {
-  background: #E5F2EB;
-  border-left-color: #438467;
-}
-
-/* Evening - Elegant Purple */
-.shift.shift-evening {
-  background: #F7F4FA;
-}
-.shift.shift-evening .event {
-  background: #EFE9F6;
-  border-left-color: #8063A3;
-}
-
-/* CORPORATE MODERN - SHIFT COLOR OVERRIDE */
-
-#planner .shift.shift-morning {
-  background: #F3F8FC !important;
-}
-
-#planner .shift.shift-morning .event {
-  background: #E5F1F8 !important;
-  border-left: 4px solid #287596 !important;
-}
-
-#planner .shift.shift-afternoon {
-  background: #F3F8F5 !important;
-}
-
-#planner .shift.shift-afternoon .event {
-  background: #E5F2EB !important;
-  border-left: 4px solid #438467 !important;
-}
-
-#planner .shift.shift-evening {
-  background: #F7F4FA !important;
-}
-
-#planner .shift.shift-evening .event {
-  background: #EFE9F6 !important;
-  border-left: 4px solid #8063A3 !important;
-}/* HIGHLIGHT TODAY - CORPORATE BLUE */
-
-#planner .day.today {
-  border: 2px solid #176B87 !important;
-  box-shadow: 0 0 0 2px rgba(23, 107, 135, 0.12);
-}
-
-#planner .day.today .dayhead {
-  background: #DCEEF7 !important;
-}
-
-#planner .day.today .dayhead strong {
-  color: #14536B !important;
-}
-
-/* FLIDSCO - STRONGER SHIFT COLORS */
-
-/* MORNING - BLUE */
-#planner .shift.shift-morning {
-  background: #DCEAF5 !important;
-}
-#planner .shift.shift-morning .event {
-  background: #C5DDED !important;
-  border-left: 5px solid #176B9A !important;
-}
-#planner .shift.shift-morning .shiftname {
-  color: #145477 !important;
-}
-
-/* AFTERNOON - GREEN */
-#planner .shift.shift-afternoon {
-  background: #DDEFE3 !important;
-}
-#planner .shift.shift-afternoon .event {
-  background: #C5E4D0 !important;
-  border-left: 5px solid #28784B !important;
-}
-#planner .shift.shift-afternoon .shiftname {
-  color: #21643F !important;
-}
-
-/* EVENING - PURPLE */
-#planner .shift.shift-evening {
-  background: #EAE0F3 !important;
-}
-#planner .shift.shift-evening .event {
-  background: #D9C8EA !important;
-  border-left: 5px solid #70449A !important;
-}
-#planner .shift.shift-evening .shiftname {
-  color: #5E367F !important;
-}
-/* FLIDSCO - HIGHLIGHT DATE FILTERS */
-#year,
-#week,
-#jumpDate {
-  background: #F5D36A !important;
-  border: 2px solid #C69A25 !important;
-  color: #243746 !important;
-  font-weight: 800 !important;
-  box-shadow: 0 2px 5px rgba(120, 85, 10, 0.15);
-}
-
-#year:focus,
-#week:focus,
-#jumpDate:focus {
-  outline: 2px solid #A97812 !important;
-  outline-offset: 2px;
-}
-.event-image{
-  display:block;
-  max-width:100%;
-  width:auto;
-  max-height:180px;
-  margin-top:8px;
-  border-radius:8px;
-  object-fit:contain;
-  cursor:pointer;
-}</style>
+</style>
 </head>
 <body>
 <header>
- <div class="brand"><small>Annual work schedule</small><h1>FLIDSCO WEEK PLAN</h1><p>Weekly Schedule · Crew & Office Operations</p></div>
- <div class="actions"><span class="status" id="status">Chưa kết nối</span><button class="outline" id="logoutBtn" hidden>Đăng xuất</button><button class="outline" id="printBtn">In lịch</button></div>
+ <div class="brand">
+  <div class="logo">F</div>
+  <div><small>Annual work schedule</small><h1>FLIDSCO WEEK PLAN</h1><p>Weekly Schedule · Crew &amp; Office Operations</p></div>
+ </div>
+ <div class="actions"><span class="status" id="status">Chưa kết nối</span><button class="outline" id="logoutBtn" hidden>Đăng xuất</button><button class="outline" id="printBtn">🖨 In lịch</button></div>
 </header>
 <main>
  <section id="loginView" class="loginbox">
-  <h2>Đăng nhập ISALCO</h2><p style="color:#657887">Đăng nhập bằng tài khoản được Admin cấp.</p>
-  <div class="field"><label>Email</label><input id="email" type="email" autocomplete="username" placeholder="name@company.com"></div>
-  <div class="field"><label>Mật khẩu</label><input id="password" type="password" autocomplete="current-password" placeholder="Mật khẩu"></div>
+  <h2>Đăng nhập FLIDSCO</h2><p class="sub">Đăng nhập bằng tài khoản được Admin cấp.</p>
+  <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="name@company.com"></div>
+  <div class="field"><label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" placeholder="Mật khẩu"></div>
   <button class="primary" id="loginBtn">Đăng nhập</button>
   <p id="loginMsg" class="notice"></p>
  </section>
  <section id="plannerView" class="hidden">
   <section class="toolbar">
-   <div class="field"><label>Năm</label><select id="year"></select></div>
-   <div class="field"><label>Tuần</label><select id="week"></select></div>
-   <div class="field"><label>Đi tới ngày</label><input type="date" id="jumpDate"></div>
-   <div class="weeknav"><button id="prev">← Tuần trước</button><strong id="range"></strong><button id="next">Tuần sau →</button></div>
-   <button id="refreshBtn">↻ Làm mới</button>
-   <button class="dark" id="exportBtn">Xuất CSV</button>
+   <div class="field"><label for="year">Năm</label><select id="year"></select></div>
+   <div class="field"><label for="week">Tuần</label><select id="week"></select></div>
+   <div class="field"><label for="jumpDate">Đi tới ngày</label><input type="date" id="jumpDate"></div>
+   <div class="weeknav"><button id="prev" title="Tuần trước">←</button><strong id="range"></strong><button id="next" title="Tuần sau">→</button><button id="todayBtn">Hôm nay</button></div>
+   <div class="tools"><button id="refreshBtn">↻ Làm mới</button><button class="dark" id="exportBtn">⬇ Xuất CSV</button></div>
   </section>
-  <div class="stats"><div class="stat"><b id="eventCount">0</b><span>Hoạt động trong tuần</span></div><div class="stat"><b id="weekCount">52</b><span>Tuần trong năm</span></div><div class="stat"><b id="yearLabel">2026</b><span>Năm đang xem</span></div></div>
+  <div class="stats">
+   <div class="stat"><div class="ico">📋</div><div><b id="eventCount">0</b><span>Hoạt động trong tuần</span></div></div>
+   <div class="stat"><div class="ico">🗓</div><div><b id="weekLabel">01</b><span>Tuần đang xem / <span id="weekCount">52</span></span></div></div>
+   <div class="stat"><div class="ico">📅</div><div><b id="yearLabel">2026</b><span>Năm đang xem</span></div></div>
+   <div class="legend"><span><i style="background:var(--m-accent)"></i>Morning</span><span><i style="background:var(--a-accent)"></i>Afternoon</span><span><i style="background:var(--e-accent)"></i>Evening</span></div>
+  </div>
   <section class="grid" id="planner"></section>
   <p class="notice" id="roleNote"></p>
  </section>
 </main>
-<div class="backdrop" id="eventBackdrop"><div class="modal">
- <h2 id="eventHeading">Thêm hoạt động</h2>
- <div class="formgrid">
-  <div class="field"><label>Ngày</label><input id="eventDate" type="date"></div>
-  <div class="field"><label>Buổi</label><select id="eventShift"><option value="MORNING">MORNING</option><option value="AFTERNOON">AFTERNOON</option><option value="EVENING">EVENING</option></select></div>
-  <div class="field"><label>Thời gian</label><input id="eventTime" placeholder="09:00 - 10:30"></div>
-  <div class="field"><label>Địa điểm / Phụ trách</label><input id="eventLocation" placeholder="Địa điểm hoặc người phụ trách"></div>
-  <div class="field full"><label>Nội dung công việc</label><textarea id="eventTitle" placeholder="Nhập nội dung công việc..."></textarea></div>
-   <div class="field full">
-  <div id="imageDropZone" style="border:2px dashed #2684A5;border-radius:12px;padding:20px;text-align:center;background:#f2f8fb;cursor:pointer;">
-  <div style="font-size:30px;">📷</div>
-  <strong>Kéo và thả ảnh vào đây</strong>
-  <p style="color:#657887;margin:8px 0;">Hoặc chọn ảnh từ máy tính</p>
-  <button type="button" class="primary" onclick="document.getElementById('eventImage').click()">+ Chọn ảnh</button>
-  <p style="font-size:12px;color:#657887;">Bạn cũng có thể dán ảnh bằng Ctrl + V</p>
-</div>
-<input id="eventImage" type="file" accept="image/*" style="display:none;">
-<img id="imagePreview" style="display:none;max-width:100%;max-height:220px;margin-top:10px;border-radius:10px;object-fit:contain;">
-     <div class="field full" style="margin-top:12px;">
-  <label>📎 Tài liệu đính kèm</label>
-  <div id="fileDropZone" style="border:2px dashed #2684A5;border-radius:12px;padding:18px;text-align:center;background:#f2f8fb;cursor:pointer;">
-    <div style="font-size:28px;">📁</div>
-    <strong>Kéo và thả tài liệu vào đây</strong>
-    <p style="color:#657887;margin:8px 0;">Hoặc chọn file từ máy tính</p>
-    <button type="button" class="primary" onclick="document.getElementById('eventFiles').click()">+ Chọn tài liệu</button>
-    <p style="font-size:12px;color:#657887;">Có thể chọn nhiều file cùng lúc</p>
+
+<div class="backdrop" id="eventBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="eventHeading">
+ <div class="modalhead"><h2 id="eventHeading">Thêm hoạt động</h2><button class="x" id="closeX" title="Đóng (Esc)">×</button></div>
+ <div class="modalbody">
+  <div class="formgrid">
+   <div class="field"><label for="eventDate">Ngày</label><input id="eventDate" type="date"></div>
+   <div class="field"><label for="eventShift">Buổi</label><select id="eventShift"><option value="MORNING">MORNING · Sáng</option><option value="AFTERNOON">AFTERNOON · Chiều</option><option value="EVENING">EVENING · Tối</option></select></div>
+   <div class="field"><label for="eventTime">Thời gian</label><input id="eventTime" placeholder="09:00 - 10:30"></div>
+   <div class="field"><label for="eventLocation">Địa điểm / Phụ trách</label><input id="eventLocation" placeholder="Địa điểm hoặc người phụ trách"></div>
+   <div class="field full"><label for="eventTitle">Nội dung công việc</label><textarea id="eventTitle" placeholder="Nhập nội dung công việc..."></textarea></div>
+   <div class="full drops">
+    <div>
+     <div class="dropzone" id="imageDropZone">
+      <div class="big">📷</div><strong>Ảnh hoạt động</strong>
+      <p>Kéo thả, dán Ctrl + V, hoặc</p>
+      <button type="button" class="primary" id="pickImageBtn">+ Chọn ảnh</button>
+     </div>
+     <input id="eventImage" type="file" accept="image/*" hidden>
+     <img id="imagePreview" alt="Xem trước ảnh">
+    </div>
+    <div>
+     <div class="dropzone" id="fileDropZone">
+      <div class="big">📎</div><strong>Tài liệu đính kèm</strong>
+      <p>Kéo thả hoặc chọn nhiều file</p>
+      <button type="button" class="primary" id="pickFilesBtn">+ Chọn tài liệu</button>
+     </div>
+     <input id="eventFiles" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" hidden>
+     <div id="fileList"></div>
+    </div>
+   </div>
   </div>
-  <input id="eventFiles" type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" style="display:none;">
-  <div id="fileList" style="margin-top:10px;font-size:13px;"></div>
-</div>
-</div>
  </div>
- <div class="modalfoot"><button class="danger" id="deleteBtn">Xóa</button><div class="right"><button id="cancelBtn">Hủy</button><button class="primary" id="saveBtn">Lưu hoạt động</button></div></div>
+ <div class="modalfoot"><button class="danger" id="deleteBtn">🗑 Xóa</button><div class="right"><button id="cancelBtn">Hủy</button><button class="primary" id="saveBtn">Lưu hoạt động</button></div></div>
 </div></div>
+
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-// 1) Paste your own Supabase Project URL and Publishable Key below.
+// Supabase Project URL and Publishable Key (giữ nguyên như bản cũ)
 const SUPABASE_URL = 'https://okxruwqqeagfznyttcfi.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_RXwDk6O-yQj7-pPzMP4F_w_C6nZOCo0';
 
 const $ = id => document.getElementById(id);
-  $('eventImage').addEventListener('change', e => {
+const shifts = ['MORNING','AFTERNOON','EVENING'];
+const shiftIcon = {MORNING:'●',AFTERNOON:'●',EVENING:'●'};
+const weekdays = ['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'];
+let supabase=null, currentUser=null, currentRole='viewer', events=[], activeYear=new Date().getFullYear(), activeWeek=1, editingId=null;
+let selectedEventFiles = [];
+let loadToken = 0; // chặn kết quả cũ khi bấm chuyển tuần liên tục
+
+/* ---------- Ảnh: chọn, kéo thả, dán ---------- */
+$('pickImageBtn').onclick = e => { e.stopPropagation(); $('eventImage').click(); };
+$('imageDropZone').onclick = () => $('eventImage').click();
+$('eventImage').addEventListener('change', e => {
   const file = e.target.files[0];
   const preview = $('imagePreview');
-
-  if (!file) {
-    preview.src = '';
-    preview.style.display = 'none';
-    return;
-  }
-
+  if (!file) { preview.src = ''; preview.style.display = 'none'; return; }
   preview.src = URL.createObjectURL(file);
   preview.style.display = 'block';
 });
-  
-// Drag & Drop and Paste Image
-const imageDropZone = $('imageDropZone');
-
 function loadImageFile(file) {
   if (!file || !file.type.startsWith('image/')) return;
-
   const dt = new DataTransfer();
   dt.items.add(file);
   $('eventImage').files = dt.files;
-  $('eventImage').dispatchEvent(
-    new Event('change', { bubbles: true })
-  );
+  $('eventImage').dispatchEvent(new Event('change', { bubbles: true }));
 }
-
-imageDropZone.addEventListener('dragover', e => {
-  e.preventDefault();
-  imageDropZone.style.background = '#DCEEF7';
-});
-
-imageDropZone.addEventListener('dragleave', () => {
-  imageDropZone.style.background = '#f2f8fb';
-});
-
-imageDropZone.addEventListener('drop', e => {
-  e.preventDefault();
-  imageDropZone.style.background = '#f2f8fb';
-  loadImageFile(e.dataTransfer.files[0]);
-});
-
+function wireDrop(zone, onFiles){
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('drag'); onFiles(e.dataTransfer.files); });
+}
+wireDrop($('imageDropZone'), files => loadImageFile(files[0]));
 document.addEventListener('paste', e => {
-  const backdrop = $('eventBackdrop');
-  if (getComputedStyle(backdrop).display === 'none') return;
-
+  if (getComputedStyle($('eventBackdrop')).display === 'none') return;
   const items = e.clipboardData?.items;
   if (!items) return;
-
   for (const item of items) {
-    if (item.type.startsWith('image/')) {
-      e.preventDefault();
-      loadImageFile(item.getAsFile());
-      break;
-    }
+    if (item.type.startsWith('image/')) { e.preventDefault(); loadImageFile(item.getAsFile()); break; }
   }
 });
-// Document attachment: select, drag & drop
-let selectedEventFiles = [];
 
-const fileDropZone = $('fileDropZone');
-const eventFilesInput = $('eventFiles');
-const fileList = $('fileList');
-
+/* ---------- Tài liệu đính kèm ---------- */
 function renderFileList() {
+  const fileList = $('fileList');
   fileList.innerHTML = '';
-
   selectedEventFiles.forEach((file, index) => {
-    const item = document.createElement('div');
-    item.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:7px 10px;margin-top:5px;background:#fff;border:1px solid #ddd;border-radius:7px;';
-
+    const item = document.createElement('div'); item.className = 'fileitem';
     const name = document.createElement('span');
     name.textContent = '📄 ' + file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
-    name.style.cssText = 'overflow-wrap:anywhere;';
-
     const remove = document.createElement('button');
-    remove.type = 'button';
-    remove.textContent = '✕';
-    remove.style.cssText = 'color:#c0392b;border:0;background:none;cursor:pointer;padding:5px;';
-    remove.onclick = () => {
-      selectedEventFiles.splice(index, 1);
-      renderFileList();
-    };
-
+    remove.type = 'button'; remove.textContent = '✕'; remove.title = 'Bỏ file này';
+    remove.onclick = () => { selectedEventFiles.splice(index, 1); renderFileList(); };
     item.append(name, remove);
     fileList.appendChild(item);
   });
 }
-
 function addEventFiles(files) {
   Array.from(files).forEach(file => {
-    if (!selectedEventFiles.some(f =>
-      f.name === file.name && f.size === file.size && f.lastModified === file.lastModified
-    )) {
+    if (!selectedEventFiles.some(f => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified)) {
       selectedEventFiles.push(file);
     }
   });
-
   renderFileList();
 }
+$('pickFilesBtn').onclick = e => { e.stopPropagation(); $('eventFiles').click(); };
+$('fileDropZone').onclick = () => $('eventFiles').click();
+$('eventFiles').addEventListener('change', e => { addEventFiles(e.target.files); e.target.value = ''; });
+wireDrop($('fileDropZone'), addEventFiles);
 
-eventFilesInput.addEventListener('change', e => {
-  addEventFiles(e.target.files);
-  eventFilesInput.value = '';
-});
-
-fileDropZone.addEventListener('dragover', e => {
-  e.preventDefault();
-  fileDropZone.style.background = '#DCEEF7';
-});
-
-fileDropZone.addEventListener('dragleave', () => {
-  fileDropZone.style.background = '#f2f8fb';
-});const file=$('eventImage').files[0];
-
-fileDropZone.addEventListener('drop', e => {
-  e.preventDefault();
-  fileDropZone.style.background = '#f2f8fb';
-  addEventFiles(e.dataTransfer.files);
-});
-const shifts = ['MORNING','AFTERNOON','EVENING'];
-const weekdays = ['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'];
-let supabase=null, currentUser=null, currentRole='viewer', events=[], activeYear=new Date().getFullYear(), activeWeek=1, editingId=null;
-
-function setStatus(msg,error=false){$('status').textContent=msg;$('status').classList.toggle('error',error)}
+/* ---------- Tiện ích ngày/tuần ---------- */
+function setStatus(msg,state=''){const s=$('status');s.textContent=msg;s.classList.toggle('error',state==='error');s.classList.toggle('ok',state==='ok')}
 function isoWeek(d){const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));const y=new Date(Date.UTC(x.getUTCFullYear(),0,1));return Math.ceil((((x-y)/86400000)+1)/7)}
+function isoWeekYear(d){const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));return x.getUTCFullYear()}
 function weeksInYear(y){return isoWeek(new Date(y,11,28))}
 function mondayOf(y,w){const d=new Date(y,0,4);d.setDate(d.getDate()-((d.getDay()+6)%7)+(w-1)*7);return d}
 function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
@@ -361,294 +350,207 @@ function showLogin(){ $('plannerView').classList.add('hidden');$('loginView').cl
 function populateYears(){const y=$('year');y.innerHTML='';for(let n=2024;n<=2035;n++)y.add(new Option(n,n));y.value=activeYear;populateWeeks()}
 function populateWeeks(){const n=weeksInYear(activeYear),w=$('week');w.innerHTML='';for(let i=1;i<=n;i++)w.add(new Option(`Tuần ${String(i).padStart(2,'0')}`,i));activeWeek=Math.min(activeWeek,n);w.value=activeWeek;$('weekCount').textContent=n}
 function currentRange(){const start=mondayOf(activeYear,activeWeek),end=new Date(start);end.setDate(end.getDate()+6);return {start,end}}
+function goToDate(d){activeYear=isoWeekYear(d);activeWeek=isoWeek(d);$('year').value=activeYear;populateWeeks();$('week').value=activeWeek;loadEvents()}
+
+/* ---------- Tải dữ liệu ---------- */
 async function loadEvents(){
  if(!supabase||!currentUser)return;
+ const token=++loadToken;
  const {start,end}=currentRange();
+ events=[];render(); // hiển thị ngay khung tuần mới trong lúc tải
  setStatus('Đang tải lịch...');
  const {data,error}=await supabase.from('work_events').select('*').gte('event_date',dateKey(start)).lte('event_date',dateKey(end)).order('event_time',{ascending:true});
- if(error){setStatus('Lỗi tải lịch',true);alert('Không tải được lịch: '+error.message);return}
-events=data||[];
-  // Load images linked to events
-if(events.length){
-  const {data:imageRows,error:imageLoadError}=await supabase
-    .from('work_event_images')
-    .select('event_id,file_path,file_name')
-    .in('event_id',events.map(e=>e.id));
+ if(token!==loadToken)return;
+ if(error){setStatus('Lỗi tải lịch','error');alert('Không tải được lịch: '+error.message);return}
+ events=data||[];
+ const ids=events.map(e=>e.id);
 
-  if(imageLoadError){
-    console.error('Image loading error:',imageLoadError);
-  }else{
-    for(const img of imageRows||[]){
-      const {data:urlData}=await supabase.storage
-        .from('Flidsco-event-images')
-        .createSignedUrl(img.file_path,3600);
+ if(ids.length){
+  const [imgRes,fileRes]=await Promise.all([
+   supabase.from('work_event_images').select('event_id,file_path,file_name').in('event_id',ids),
+   supabase.from('work_event_files').select('event_id,file_path,file_name,mime_type,file_size').in('event_id',ids)
+  ]);
 
-      const event=events.find(e=>e.id===img.event_id);
-      if(event && urlData){
-        event.image_url=urlData.signedUrl;
-      }
-    }
-  }
+  // Ảnh: hiển thị tất cả ảnh của mỗi hoạt động
+  if(imgRes.error){console.error('Image loading error:',imgRes.error)}
+  else await Promise.all((imgRes.data||[]).map(async img=>{
+   const {data:urlData}=await supabase.storage.from('Flidsco-event-images').createSignedUrl(img.file_path,3600);
+   const ev=events.find(e=>e.id===img.event_id);
+   if(ev&&urlData){(ev.images||=[]).push(urlData.signedUrl)}
+  }));
+
+  // Tài liệu
+  if(fileRes.error){console.error('Document loading error:',fileRes.error)}
+  else await Promise.all((fileRes.data||[]).map(async file=>{
+   const {data:urlData,error:urlError}=await supabase.storage.from('Flidsco-event-files').createSignedUrl(file.file_path,3600);
+   const ev=events.find(e=>e.id===file.event_id);
+   if(ev&&urlData&&!urlError){(ev.files||=[]).push({...file,url:urlData.signedUrl})}
+  }));
+ }
+
+ if(token!==loadToken)return;
+ const {data:profile}=await supabase.from('profiles').select('full_name').eq('id',currentUser.id).maybeSingle();
+ const displayName=profile?.full_name||(currentRole==='admin'?'Admin':'Nhân viên');
+ setStatus('Đã đăng nhập · '+displayName,'ok');
+ render();
 }
 
-// Load documents linked to events
-if (events.length) {
-  const { data: fileRows, error: fileLoadError } = await supabase
-    .from('work_event_files')
-    .select('event_id, file_path, file_name, mime_type, file_size')
-    .in('event_id', events.map(e => e.id));
-
-  if (fileLoadError) {
-    console.error('Document loading error:', fileLoadError);
-  } else {
-    for (const file of (fileRows || [])) {
-      const { data: urlData, error: urlError } = await supabase
-        .storage
-        .from('Flidsco-event-files')
-        .createSignedUrl(file.file_path, 3600);
-
-      const event = events.find(e => e.id === file.event_id);
-
-      if (event && urlData && !urlError) {
-        if (!event.files) event.files = [];
-        event.files.push({
-          ...file,
-          url: urlData.signedUrl
-        });
-      }
-    }
-  }
-}
-
-  const {data:profile,error:profileError}=await supabase
-  .from('profiles')
-  .select('full_name')
-  .eq('id',currentUser.id)
-  .maybeSingle();
-
-console.log('PROFILE:', profile, 'ERROR:', profileError);
-const displayName=profile?.full_name||(currentRole==='admin'?'Admin':'Nhân viên');
-setStatus('Đã đăng nhập · '+displayName);
-render();
+/* ---------- Vẽ lịch tuần ---------- */
+function eventHTML(e,admin){
+ const imgs=e.images||[];
+ return `<div class="event ${admin?'editable':''}" ${admin?`data-edit="${e.id}" title="Bấm để sửa"`:''}>`
+  +(e.event_time?`<div class="time">${esc(e.event_time)}</div>`:'')
+  +`<div class="desc">${esc(e.title)}</div>`
+  +(imgs.length?`<div class="event-images ${imgs.length===1?'single':''}">${imgs.map(u=>`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" class="event-image" alt="Ảnh hoạt động" loading="lazy"></a>`).join('')}</div>`:'')
+  +(e.location?`<div class="meta">📍 ${esc(e.location)}</div>`:'')
+  +(e.files?.length?`<div class="files">${e.files.map(f=>`<div class="file">📄 <a href="${f.url}" target="_blank" rel="noopener">${esc(f.file_name)}</a>${admin?` <button type="button" data-delete-file="${esc(f.file_path)}" title="Xóa tài liệu">×</button>`:''}</div>`).join('')}</div>`:'')
+  +`</div>`;
 }
 function render(){
- const {start,end}=currentRange();$('range').textContent=fmt(start)+' – '+fmt(end);$('yearLabel').textContent=activeYear;
+ const {start,end}=currentRange();
+ $('range').textContent=fmt(start)+' – '+fmt(end);
+ $('yearLabel').textContent=activeYear;
+ $('weekLabel').textContent=String(activeWeek).padStart(2,'0');
+ const admin=currentRole==='admin', todayKey=dateKey(new Date());
  let html='',count=0;
  for(let i=0;i<7;i++){
   const d=new Date(start);d.setDate(d.getDate()+i);const dk=dateKey(d);
-  html+=`<article class="day ${dk===dateKey(new Date())?'today':''}"><div class="dayhead"><span class="dow">${weekdays[i]}</span><strong>${fmt(d)}</strong></div>`;
+  const dayEvents=events.filter(e=>e.event_date===dk);
+  const isToday=dk===todayKey;
+  html+=`<article class="day ${isToday?'today':''} ${i>=5?'weekend':''}"><div class="dayhead"><div><span class="dow">${weekdays[i]}${isToday?' · Hôm nay':''}</span><strong>${fmt(d)}</strong></div>${dayEvents.length?`<span class="daycount">${dayEvents.length} việc</span>`:''}</div>`;
   for(const sh of shifts){
-   const list=events.filter(e=>e.event_date===dk&&e.shift===sh);count+=list.length;
-   
-html+=`<div class="shift shift-${sh.toLowerCase()}"><div class="shiftname">${sh}</div>${currentRole==='admin'?'<button type="button" class="add-event-btn" data-add="'+dk+'" data-shift="'+sh+'">+ Thêm hoạt động</button>':''}${list.map(e=>`<div class="event ${currentRole==='admin'?'editable':''}" ${currentRole==='admin'?`data-edit="${e.id}"`:''}>${e.event_time?`<div class="time">${esc(e.event_time)}</div>`:''}<div class="desc">${esc(e.title)}</div>${e.image_url?'<a href="'+e.image_url+'" target="_blank"><img src="'+e.image_url+'" class="event-image" alt="Ảnh hoạt động"></a>':''}${e.location?`<div class="meta">${esc(e.location)}</div>`:''}${e.files?.length?`<div class="meta">${e.files.map(f=>`<span style="display:block;margin:3px 0;"><a href="${f.url}" target="_blank" rel="noopener">${esc(f.file_name)}</a>${currentRole==='admin'?` <button type="button" data-delete-file="${f.file_path}" style="color:red;border:0;background:none;cursor:pointer;">×</button>`:''}</span>`).join('')}</div>`:''}</div>`).join('')}</div>`;
-
-  }html+='</article>';
+   const list=dayEvents.filter(e=>e.shift===sh);count+=list.length;
+   html+=`<div class="shift shift-${sh.toLowerCase()}"><div class="shifthead"><span class="shiftname">${shiftIcon[sh]} ${sh}</span>${admin?`<button type="button" class="add-event-btn" data-add="${dk}" data-shift="${sh}" title="Thêm hoạt động ${sh} ngày ${fmt(d)}">+ Thêm</button>`:''}</div>${list.map(e=>eventHTML(e,admin)).join('')}</div>`;
+  }
+  html+='</article>';
  }
- $('planner').innerHTML=html;$('eventCount').textContent=count;$('prev').disabled=activeWeek===1;$('next').disabled=activeWeek===weeksInYear(activeYear);
- $('roleNote').textContent=currentRole==='admin'?'Bạn đang đăng nhập với quyền Admin: có thể thêm, sửa và xóa hoạt động.':'Bạn đang ở chế độ xem: liên hệ Admin nếu cần cập nhật lịch.';
- document.querySelectorAll('[data-edit]').forEach(el=>el.onclick=()=>openEvent(el.dataset.edit));
+ $('planner').innerHTML=html;
+ $('eventCount').textContent=count;
+ $('prev').disabled=activeYear<=2024&&activeWeek===1;
+ $('next').disabled=activeYear>=2035&&activeWeek===weeksInYear(activeYear);
+ $('roleNote').textContent=admin?'Bạn đang đăng nhập với quyền Admin: bấm “+ Thêm” để tạo hoạt động, bấm vào thẻ hoạt động để sửa hoặc xóa.':'Bạn đang ở chế độ xem: liên hệ Admin nếu cần cập nhật lịch.';
+ // Bấm vào thẻ để sửa — nhưng bỏ qua khi bấm vào link ảnh/tài liệu hoặc nút xóa file
+ document.querySelectorAll('[data-edit]').forEach(el=>el.onclick=ev=>{if(ev.target.closest('a,button'))return;openEvent(el.dataset.edit)});
  document.querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>openEvent(null,el.dataset.add,el.dataset.shift));
 }
 
+/* ---------- Cửa sổ thêm / sửa ---------- */
 function openEvent(id, date, shift) {
   if (currentRole !== 'admin') return;
-
-  // Reset ảnh cũ trước khi mở cửa sổ
+  // Reset ảnh và tài liệu đã chọn lần trước
   $('eventImage').value = '';
   $('imagePreview').src = '';
   $('imagePreview').style.display = 'none';
+  selectedEventFiles = [];
+  renderFileList();
 
   editingId = id || null;
-
-  const e = events.find(x => x.id === id) || {
-    event_date: date,
-    shift: shift,
-    event_time: '',
-    location: '',
-    title: ''
-  };
-
+  const e = events.find(x => x.id === id) || { event_date: date, shift: shift, event_time: '', location: '', title: '' };
   $('eventHeading').textContent = id ? 'Sửa hoạt động' : 'Thêm hoạt động';
   $('eventDate').value = e.event_date || '';
   $('eventShift').value = e.shift || 'MORNING';
   $('eventTime').value = e.event_time || '';
   $('eventLocation').value = e.location || '';
   $('eventTitle').value = e.title || '';
-
   $('deleteBtn').classList.toggle('hidden', !id);
   $('eventBackdrop').style.display = 'flex';
+  setTimeout(()=>$('eventTitle').focus(),50);
 }
-
 function closeEvent(){$('eventBackdrop').style.display='none'}
+$('cancelBtn').onclick=closeEvent;
+$('closeX').onclick=closeEvent;
+$('eventBackdrop').addEventListener('mousedown',e=>{if(e.target===$('eventBackdrop'))closeEvent()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&getComputedStyle($('eventBackdrop')).display!=='none')closeEvent()});
 
 $('saveBtn').onclick=async()=>{
   const title=$('eventTitle').value.trim();
   const date=$('eventDate').value;
+  if(!title||!date){ alert('Vui lòng nhập ngày và nội dung công việc.'); return; }
+  const btn=$('saveBtn'); btn.disabled=true; btn.textContent='Đang lưu...';
+  try{
+    const payload={
+      event_date:date,
+      shift:$('eventShift').value,
+      event_time:$('eventTime').value.trim()||null,
+      title,
+      location:$('eventLocation').value.trim()||null,
+      updated_at:new Date().toISOString()
+    };
+    const result = editingId
+      ? await supabase.from('work_events').update(payload).eq('id',editingId).select().single()
+      : await supabase.from('work_events').insert({...payload,created_by:currentUser.id}).select().single();
+    if(result.error){ alert('Không lưu được hoạt động: '+result.error.message); return; }
+    const savedEvent=result.data;
 
-  if(!title||!date){
-    alert('Vui lòng nhập ngày và nội dung công việc.');
-    return;
-  }
-
-  const payload={
-    event_date:date,
-    shift:$('eventShift').value,
-    event_time:$('eventTime').value.trim()||null,
-    title,
-    location:$('eventLocation').value.trim()||null,
-    updated_at:new Date().toISOString()
-  };
-
-  let savedEvent;
-  let result;
-
-  if(editingId){
-    result=await supabase
-      .from('work_events')
-      .update(payload)
-      .eq('id',editingId)
-      .select()
-      .single();
-  }else{
-    result=await supabase
-      .from('work_events')
-      .insert({...payload,created_by:currentUser.id})
-      .select()
-      .single();
-  }
-
-  if(result.error){
-    alert('Không lưu được hoạt động: '+result.error.message);
-    return;
-  }
-
-  savedEvent=result.data;
-
-  const file=$('eventImage').files[0];
-
-  if(file){
-    const ext=file.name.split('.').pop();
-    const filePath=savedEvent.id+'/'+Date.now()+'.'+ext;
-
-    const {error:uploadError}=await supabase.storage
-      .from('Flidsco-event-images')
-      .upload(filePath,file,{contentType:file.type});
-
-    if(uploadError){
-      alert('Hoạt động đã lưu nhưng tải ảnh thất bại: '+uploadError.message);
-      return;
+    // Ảnh
+    const file=$('eventImage').files[0];
+    if(file){
+      const ext=file.name.split('.').pop();
+      const filePath=savedEvent.id+'/'+Date.now()+'.'+ext;
+      const {error:uploadError}=await supabase.storage.from('Flidsco-event-images').upload(filePath,file,{contentType:file.type});
+      if(uploadError){ alert('Hoạt động đã lưu nhưng tải ảnh thất bại: '+uploadError.message); return; }
+      const {error:imageError}=await supabase.from('work_event_images').insert({event_id:savedEvent.id,file_path:filePath,file_name:file.name,created_by:currentUser.id});
+      if(imageError){ alert('Ảnh đã tải lên nhưng chưa liên kết được: '+imageError.message); return; }
     }
 
-    const {error:imageError}=await supabase
-      .from('work_event_images')
-      .insert({
-        event_id:savedEvent.id,
-        file_path:filePath,
-        file_name:file.name,
-        created_by:currentUser.id
-      });
-
-    if(imageError){
-      alert('Ảnh đã tải lên nhưng chưa liên kết được: '+imageError.message);
-      return;
+    // Tài liệu
+    for (const f of selectedEventFiles) {
+      const safeName = f.name.replace(/[^\w.\-]/g, '_');
+      const filePath = savedEvent.id + '/' + Date.now() + '_' + safeName;
+      const { error: uploadError } = await supabase.storage.from('Flidsco-event-files').upload(filePath, f, { contentType: f.type || 'application/octet-stream' });
+      if (uploadError) { alert('Không tải được tài liệu: ' + f.name + '. ' + uploadError.message); return; }
+      const { error: recordError } = await supabase.from('work_event_files').insert({ event_id: savedEvent.id, file_path: filePath, file_name: f.name, mime_type: f.type || null, file_size: f.size, uploaded_by: currentUser.id });
+      if (recordError) { alert('Tài liệu đã tải lên nhưng chưa liên kết được: ' + recordError.message); return; }
     }
+    selectedEventFiles = [];
+    closeEvent();
+    await loadEvents();
+  } finally {
+    btn.disabled=false; btn.textContent='Lưu hoạt động';
   }
-
-  // Upload attached documents
-if (selectedEventFiles.length > 0) {
-  for (const file of selectedEventFiles) {
-    const safeName = file.name.replace(/[^\w.\-]/g, '_');
-    const filePath = savedEvent.id + '/' + Date.now() + '_' + safeName;
-
-    const { error: uploadError } = await supabase.storage
-      .from('Flidsco-event-files')
-      .upload(filePath, file, {
-        contentType: file.type || 'application/octet-stream'
-      });
-
-    if (uploadError) {
-      alert('Không tải được tài liệu: ' + file.name + '. ' + uploadError.message);
-      return;
-    }
-
-    const { error: recordError } = await supabase
-      .from('work_event_files')
-      .insert({
-        event_id: savedEvent.id,
-        file_path: filePath,
-        file_name: file.name,
-        mime_type: file.type || null,
-        file_size: file.size,
-        uploaded_by: currentUser.id
-      });
-
-    if (recordError) {
-      alert('Tài liệu đã tải lên nhưng chưa liên kết được: ' + recordError.message);
-      return;
-    }
-  }
-
-  selectedEventFiles = [];
-}
-  closeEvent();
-  await loadEvents();
 };
 
- // Delete attached document (Admin only)
+// Xóa tài liệu đính kèm (chỉ Admin)
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-delete-file]');
   if (!btn) return;
-
   e.stopPropagation();
-
   if (currentRole !== 'admin') return;
-
   const filePath = btn.dataset.deleteFile;
-
   if (!confirm('Bạn có chắc chắn muốn xóa tài liệu này?')) return;
-
-  const { error: storageError } = await supabase.storage
-    .from('Flidsco-event-files')
-    .remove([filePath]);
-
-  if (storageError) {
-    alert('Không xóa được file: ' + storageError.message);
-    return;
-  }
-
-  const { error: dbError } = await supabase
-    .from('work_event_files')
-    .delete()
-    .eq('file_path', filePath);
-
-  if (dbError) {
-    alert('File đã xóa nhưng chưa xóa được thông tin liên kết: ' + dbError.message);
-    return;
-  }
-
-  alert('Đã xóa tài liệu!');
+  const { error: storageError } = await supabase.storage.from('Flidsco-event-files').remove([filePath]);
+  if (storageError) { alert('Không xóa được file: ' + storageError.message); return; }
+  const { error: dbError } = await supabase.from('work_event_files').delete().eq('file_path', filePath);
+  if (dbError) { alert('File đã xóa nhưng chưa xóa được thông tin liên kết: ' + dbError.message); return; }
   await loadEvents();
 });
 
-
 $('deleteBtn').onclick=async()=>{if(!editingId||!confirm('Bạn có chắc muốn xóa hoạt động này?'))return;const {error}=await supabase.from('work_events').delete().eq('id',editingId);if(error){alert('Không xóa được: '+error.message);return}closeEvent();await loadEvents()};
-$('cancelBtn').onclick=closeEvent;
+
+/* ---------- Điều hướng ---------- */
 $('year').onchange=()=>{activeYear=+$('year').value;activeWeek=1;populateWeeks();loadEvents()};
 $('week').onchange=()=>{activeWeek=+$('week').value;loadEvents()};
-$('prev').onclick=()=>{if(activeWeek>1){activeWeek--;$('week').value=activeWeek;loadEvents()}};
-$('next').onclick=()=>{if(activeWeek<weeksInYear(activeYear)){activeWeek++;$('week').value=activeWeek;loadEvents()}};
-$('jumpDate').onchange=()=>{if(!$('jumpDate').value)return;const d=new Date($('jumpDate').value+'T12:00:00');activeYear=d.getFullYear();activeWeek=isoWeek(d);$('year').value=activeYear;populateWeeks();loadEvents()};
+$('prev').onclick=()=>{if(activeWeek>1){activeWeek--}else if(activeYear>2024){activeYear--;$('year').value=activeYear;activeWeek=weeksInYear(activeYear)}else return;populateWeeks();loadEvents()};
+$('next').onclick=()=>{if(activeWeek<weeksInYear(activeYear)){activeWeek++}else if(activeYear<2035){activeYear++;$('year').value=activeYear;activeWeek=1}else return;populateWeeks();loadEvents()};
+$('todayBtn').onclick=()=>goToDate(new Date());
+$('jumpDate').onchange=()=>{if(!$('jumpDate').value)return;goToDate(new Date($('jumpDate').value+'T12:00:00'))};
 $('refreshBtn').onclick=loadEvents;
 $('printBtn').onclick=()=>window.print();
-$('exportBtn').onclick=()=>{const rows=[['Date','Shift','Time','Title','Location'],...events.map(e=>[e.event_date,e.shift,e.event_time||'',e.title,e.location||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=`ISALCO-week-${activeYear}-${activeWeek}.csv`;a.click();URL.revokeObjectURL(a.href)};
-$('loginBtn').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('loginMsg').textContent='Vui lòng nhập email và mật khẩu.';return}const {data,error}=await supabase.auth.signInWithPassword({email,password});if(error){$('loginMsg').textContent='Đăng nhập không thành công: '+error.message;return}await handleSession(data.session)};
+$('exportBtn').onclick=()=>{const rows=[['Date','Shift','Time','Title','Location'],...events.map(e=>[e.event_date,e.shift,e.event_time||'',e.title,e.location||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=`FLIDSCO-week-${activeYear}-${String(activeWeek).padStart(2,'0')}.csv`;a.click();URL.revokeObjectURL(a.href)};
+
+/* ---------- Đăng nhập ---------- */
+async function doLogin(){const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('loginMsg').textContent='Vui lòng nhập email và mật khẩu.';return}$('loginBtn').disabled=true;const {data,error}=await supabase.auth.signInWithPassword({email,password});$('loginBtn').disabled=false;if(error){$('loginMsg').textContent='Đăng nhập không thành công: '+error.message;return}$('loginMsg').textContent='';await handleSession(data.session)}
+$('loginBtn').onclick=doLogin;
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 $('logoutBtn').onclick=async()=>{await supabase.auth.signOut();currentUser=null;currentRole='viewer';showLogin();setStatus('Đã đăng xuất')};
 async function handleSession(session){
  if(!session){currentUser=null;showLogin();return}
  currentUser=session.user;
  const {data:profile,error}=await supabase.from('profiles').select('role,full_name').eq('id',currentUser.id).single();
  if(error){alert('Không đọc được hồ sơ người dùng: '+error.message);await supabase.auth.signOut();showLogin();return}
- currentRole=profile.role||'viewer';showPlanner();populateYears();activeWeek=isoWeek(new Date());$('week').value=activeWeek;await loadEvents();
+ currentRole=profile.role||'viewer';showPlanner();
+ const now=new Date();activeYear=isoWeekYear(now);activeWeek=isoWeek(now);
+ populateYears();$('week').value=activeWeek;await loadEvents();
 }
 async function init(){
  if(SUPABASE_URL.includes('PASTE_')||SUPABASE_PUBLISHABLE_KEY.includes('PASTE_')){setStatus('Chưa cấu hình');$('loginMsg').textContent='Admin cần điền Project URL và Publishable Key vào file index.html trước khi sử dụng.';return}
