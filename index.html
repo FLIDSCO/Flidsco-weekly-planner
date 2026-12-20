@@ -155,8 +155,21 @@ header .actions button.primary{box-shadow:0 2px 8px #0004}
 .modalfoot .right{display:flex;gap:8px;margin-left:auto}
 
 /* ---------- Responsive ---------- */
-@media(max-width:1350px){
-  .stats{width:100%}.stat{flex:1}
+/* Màn hình vừa / trình duyệt đang phóng to: thu gọn để vẫn nằm 1 hàng */
+@media(max-width:1500px){
+  .toolbar{gap:10px}
+  .stat .ico{display:none}
+  .stat{padding:5px 11px;min-height:46px}
+  .weeknav strong{min-width:168px;font-size:13px}
+  #jumpDate{width:148px}
+}
+@media(max-width:1180px){
+  .stat span{font-size:10px}
+  .weeknav{gap:4px}.weeknav button{padding:8px 10px}
+  .weeknav strong{min-width:150px;font-size:12.5px}
+}
+@media(max-width:1180px){
+  .stats{width:100%;order:9}.stat{flex:1}
 }
 @media(max-width:1000px){
   .weeknav{margin-left:0;width:100%;justify-content:space-between}
