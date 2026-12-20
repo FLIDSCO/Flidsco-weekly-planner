@@ -58,7 +58,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.5}
 
 /* ---------- Layout ---------- */
 main{max-width:1480px;margin:20px auto;padding:0 18px}
-.toolbar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow)}
+.toolbar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow);margin-bottom:14px}
 /* Ô chọn Năm / Tuần / Ngày — giữ điểm nhấn vàng nhưng nhẹ nhàng hơn */
 #year,#week,#jumpDate{background:var(--gold-soft);border:1.5px solid var(--gold);color:var(--navy);font-weight:750}
 #year:hover,#week:hover,#jumpDate:hover{border-color:var(--gold-dark)}
@@ -67,15 +67,14 @@ main{max-width:1480px;margin:20px auto;padding:0 18px}
 .weeknav button:hover{background:#eef4f8}
 .weeknav strong{min-width:190px;text-align:center;color:var(--navy);font-size:14px;letter-spacing:.2px}
 #todayBtn{background:var(--navy);color:#fff}#todayBtn:hover{background:#163b5c}
-.tools{display:flex;gap:8px}
 
-.stats{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
-.stat{background:var(--card);border:1px solid var(--line);padding:9px 14px;border-radius:12px;min-width:130px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)}
-.stat .ico{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#e8f1f6;font-size:15px}
-.stat b{display:block;color:var(--navy);font-size:18px;line-height:1.1}
-.stat span{font-size:11px;color:var(--muted)}
-.legend{margin-left:auto;display:flex;gap:12px;align-items:center;font-size:11px;color:var(--muted);flex-wrap:wrap}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{background:#f6f9fb;border:1px solid var(--line);padding:5px 12px 5px 6px;border-radius:12px;display:flex;align-items:center;gap:9px;min-height:50px}
+.stat .ico{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#fff;font-size:14px;box-shadow:0 1px 2px #0f2a4414}
+.stat b{display:block;color:var(--navy);font-size:17px;line-height:1.1}
+.stat span{font-size:10.5px;color:var(--muted);white-space:nowrap}
+#refreshBtn{font-size:16px;padding:8px 11px}
+header .actions button.primary{box-shadow:0 2px 8px #0004}
 
 /* ---------- Week grid ---------- */
 .grid{display:grid;grid-template-columns:repeat(7,minmax(175px,1fr));gap:10px;overflow-x:auto;padding-bottom:8px;align-items:start}
@@ -156,8 +155,11 @@ main{max-width:1480px;margin:20px auto;padding:0 18px}
 .modalfoot .right{display:flex;gap:8px;margin-left:auto}
 
 /* ---------- Responsive ---------- */
+@media(max-width:1350px){
+  .stats{width:100%}.stat{flex:1}
+}
 @media(max-width:1000px){
-  .weeknav{margin-left:0;order:5;width:100%;justify-content:space-between}
+  .weeknav{margin-left:0;width:100%;justify-content:space-between}
   .weeknav strong{min-width:0;flex:1}
 }
 @media(max-width:760px){
@@ -166,8 +168,8 @@ main{max-width:1480px;margin:20px auto;padding:0 18px}
   main{padding:0 10px;margin-top:14px}
   .toolbar{padding:12px}
   .toolbar .field{flex:1;min-width:120px}
-  .tools{width:100%}.tools button{flex:1}
-  .legend{margin-left:0}
+  .stat span{white-space:normal}
+  header .actions{width:100%}
   /* Trên điện thoại: các ngày xếp dọc, không phải kéo ngang */
   .grid{grid-template-columns:1fr;overflow:visible}
   .day{min-width:0}
@@ -198,7 +200,7 @@ main{max-width:1480px;margin:20px auto;padding:0 18px}
   <div class="logo">F</div>
   <div><small>Annual work schedule</small><h1>FLIDSCO WEEK PLAN</h1><p>Weekly Schedule · Crew &amp; Office Operations</p></div>
  </div>
- <div class="actions"><span class="status" id="status">Chưa kết nối</span><button class="outline" id="logoutBtn" hidden>Đăng xuất</button><button class="outline" id="printBtn">🖨 In lịch</button></div>
+ <div class="actions"><span class="status" id="status">Chưa kết nối</span><button class="outline hidden" id="exportBtn" title="Xuất các hoạt động của tuần đang xem">⬇ Xuất CSV</button><button class="primary hidden" id="backupBtn" title="Tải về toàn bộ work_events và profiles">💾 Sao lưu</button><button class="outline" id="printBtn">🖨 In lịch</button><button class="outline" id="logoutBtn" hidden>Đăng xuất</button></div>
 </header>
 <main>
  <section id="loginView" class="loginbox">
@@ -213,15 +215,13 @@ main{max-width:1480px;margin:20px auto;padding:0 18px}
    <div class="field"><label for="year">Năm</label><select id="year"></select></div>
    <div class="field"><label for="week">Tuần</label><select id="week"></select></div>
    <div class="field"><label for="jumpDate">Đi tới ngày</label><input type="date" id="jumpDate"></div>
-   <div class="weeknav"><button id="prev" title="Tuần trước">←</button><strong id="range"></strong><button id="next" title="Tuần sau">→</button><button id="todayBtn">Hôm nay</button></div>
-   <div class="tools"><button id="refreshBtn">↻ Làm mới</button><button class="dark" id="exportBtn" title="Xuất các hoạt động của tuần đang xem">⬇ Xuất CSV</button><button class="primary hidden" id="backupBtn" title="Tải về toàn bộ work_events và profiles">💾 Sao lưu</button></div>
+   <div class="weeknav"><button id="prev" title="Tuần trước">←</button><strong id="range"></strong><button id="next" title="Tuần sau">→</button><button id="todayBtn">Hôm nay</button><button id="refreshBtn" title="Làm mới dữ liệu">↻</button></div>
+   <div class="stats">
+    <div class="stat"><div class="ico">📋</div><div><b id="eventCount">0</b><span>Hoạt động trong tuần</span></div></div>
+    <div class="stat"><div class="ico">🗓</div><div><b id="weekLabel">01</b><span>Tuần đang xem / <span id="weekCount">52</span></span></div></div>
+    <div class="stat"><div class="ico">📅</div><div><b id="yearLabel">2026</b><span>Năm đang xem</span></div></div>
+   </div>
   </section>
-  <div class="stats">
-   <div class="stat"><div class="ico">📋</div><div><b id="eventCount">0</b><span>Hoạt động trong tuần</span></div></div>
-   <div class="stat"><div class="ico">🗓</div><div><b id="weekLabel">01</b><span>Tuần đang xem / <span id="weekCount">52</span></span></div></div>
-   <div class="stat"><div class="ico">📅</div><div><b id="yearLabel">2026</b><span>Năm đang xem</span></div></div>
-   <div class="legend"><span><i style="background:var(--m-accent)"></i>Morning</span><span><i style="background:var(--a-accent)"></i>Afternoon</span><span><i style="background:var(--e-accent)"></i>Evening</span></div>
-  </div>
   <section class="grid" id="planner"></section>
   <p class="notice" id="roleNote"></p>
  </section>
@@ -345,8 +345,8 @@ function mondayOf(y,w){const d=new Date(y,0,4);d.setDate(d.getDate()-((d.getDay(
 function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function fmt(d){return d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'})}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function showPlanner(){ $('loginView').classList.add('hidden');$('plannerView').classList.remove('hidden');$('logoutBtn').hidden=false }
-function showLogin(){ $('plannerView').classList.add('hidden');$('loginView').classList.remove('hidden');$('logoutBtn').hidden=true }
+function showPlanner(){ $('loginView').classList.add('hidden');$('plannerView').classList.remove('hidden');$('logoutBtn').hidden=false;$('exportBtn').classList.remove('hidden') }
+function showLogin(){ $('plannerView').classList.add('hidden');$('loginView').classList.remove('hidden');$('logoutBtn').hidden=true;$('exportBtn').classList.add('hidden');$('backupBtn').classList.add('hidden') }
 function populateYears(){const y=$('year');y.innerHTML='';for(let n=2024;n<=2035;n++)y.add(new Option(n,n));y.value=activeYear;populateWeeks()}
 function populateWeeks(){const n=weeksInYear(activeYear),w=$('week');w.innerHTML='';for(let i=1;i<=n;i++)w.add(new Option(`Tuần ${String(i).padStart(2,'0')}`,i));activeWeek=Math.min(activeWeek,n);w.value=activeWeek;$('weekCount').textContent=n}
 function currentRange(){const start=mondayOf(activeYear,activeWeek),end=new Date(start);end.setDate(end.getDate()+6);return {start,end}}
