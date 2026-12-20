@@ -214,7 +214,7 @@ main{max-width:1480px;margin:20px auto;padding:0 18px}
    <div class="field"><label for="week">Tuần</label><select id="week"></select></div>
    <div class="field"><label for="jumpDate">Đi tới ngày</label><input type="date" id="jumpDate"></div>
    <div class="weeknav"><button id="prev" title="Tuần trước">←</button><strong id="range"></strong><button id="next" title="Tuần sau">→</button><button id="todayBtn">Hôm nay</button></div>
-   <div class="tools"><button id="refreshBtn">↻ Làm mới</button><button class="dark" id="exportBtn">⬇ Xuất CSV</button></div>
+   <div class="tools"><button id="refreshBtn">↻ Làm mới</button><button class="dark" id="exportBtn" title="Xuất các hoạt động của tuần đang xem">⬇ Xuất CSV</button><button class="primary hidden" id="backupBtn" title="Tải về toàn bộ work_events và profiles">💾 Sao lưu</button></div>
   </section>
   <div class="stats">
    <div class="stat"><div class="ico">📋</div><div><b id="eventCount">0</b><span>Hoạt động trong tuần</span></div></div>
@@ -538,17 +538,63 @@ $('refreshBtn').onclick=loadEvents;
 $('printBtn').onclick=()=>window.print();
 $('exportBtn').onclick=()=>{const rows=[['Date','Shift','Time','Title','Location'],...events.map(e=>[e.event_date,e.shift,e.event_time||'',e.title,e.location||''])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=`FLIDSCO-week-${activeYear}-${String(activeWeek).padStart(2,'0')}.csv`;a.click();URL.revokeObjectURL(a.href)};
 
+/* ---------- Sao lưu toàn bộ (chỉ Admin) ---------- */
+function toCSV(rows){
+  if(!rows.length)return '';
+  const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))];
+  const cell=v=>{if(v===null||v===undefined)return '';if(typeof v==='object')v=JSON.stringify(v);return '"'+String(v).replace(/"/g,'""')+'"'};
+  return [cols.join(','),...rows.map(r=>cols.map(c=>cell(r[c])).join(','))].join('\r\n');
+}
+function downloadCSV(name,rows){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+toCSV(rows)],{type:'text/csv;charset=utf-8'}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+async function fetchAll(table,orderCol){
+  // Supabase trả tối đa 1000 dòng mỗi lần, nên tải theo từng trang
+  const all=[],size=1000;
+  for(let from=0;;from+=size){
+    let q=supabase.from(table).select('*').range(from,from+size-1);
+    if(orderCol)q=q.order(orderCol,{ascending:true});
+    const {data,error}=await q;
+    if(error)throw new Error(table+': '+error.message);
+    all.push(...(data||[]));
+    if(!data||data.length<size)break;
+  }
+  return all;
+}
+$('backupBtn').onclick=async()=>{
+  if(currentRole!=='admin')return;
+  const btn=$('backupBtn');btn.disabled=true;btn.textContent='Đang sao lưu...';
+  try{
+    const [evRows,pfRows]=await Promise.all([fetchAll('work_events','event_date'),fetchAll('profiles')]);
+    const today=dateKey(new Date());
+    downloadCSV(`FLIDSCO_work_events_${today}.csv`,evRows);
+    await new Promise(r=>setTimeout(r,800)); // giãn cách để trình duyệt nhận đủ 2 file
+    downloadCSV(`FLIDSCO_profiles_${today}.csv`,pfRows);
+    let msg=`Đã sao lưu ${evRows.length} hoạt động và ${pfRows.length} người dùng.\n\nHãy kiểm tra thư mục Downloads (2 file CSV).`;
+    if(pfRows.length<=1)msg+='\n\nLưu ý: bảng profiles chỉ có 1 dòng. Nếu bạn có nhiều tài khoản, có thể quyền đọc (RLS) chỉ cho xem hồ sơ của chính mình.';
+    alert(msg);
+  }catch(err){
+    alert('Sao lưu không thành công: '+err.message);
+  }finally{
+    btn.disabled=false;btn.textContent='💾 Sao lưu';
+  }
+};
+
 /* ---------- Đăng nhập ---------- */
 async function doLogin(){const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('loginMsg').textContent='Vui lòng nhập email và mật khẩu.';return}$('loginBtn').disabled=true;const {data,error}=await supabase.auth.signInWithPassword({email,password});$('loginBtn').disabled=false;if(error){$('loginMsg').textContent='Đăng nhập không thành công: '+error.message;return}$('loginMsg').textContent='';await handleSession(data.session)}
 $('loginBtn').onclick=doLogin;
 $('password').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
-$('logoutBtn').onclick=async()=>{await supabase.auth.signOut();currentUser=null;currentRole='viewer';showLogin();setStatus('Đã đăng xuất')};
+$('logoutBtn').onclick=async()=>{await supabase.auth.signOut();currentUser=null;currentRole='viewer';$('backupBtn').classList.add('hidden');showLogin();setStatus('Đã đăng xuất')};
 async function handleSession(session){
  if(!session){currentUser=null;showLogin();return}
  currentUser=session.user;
  const {data:profile,error}=await supabase.from('profiles').select('role,full_name').eq('id',currentUser.id).single();
  if(error){alert('Không đọc được hồ sơ người dùng: '+error.message);await supabase.auth.signOut();showLogin();return}
  currentRole=profile.role||'viewer';showPlanner();
+ $('backupBtn').classList.toggle('hidden',currentRole!=='admin');
  const now=new Date();activeYear=isoWeekYear(now);activeWeek=isoWeek(now);
  populateYears();$('week').value=activeWeek;await loadEvents();
 }
