@@ -192,17 +192,27 @@ header .actions button.primary{box-shadow:0 2px 8px #0004}
 }
 
 /* ---------- Print ---------- */
+.printrange{display:none}
+@page{size:A4 landscape;margin:8mm}
 @media print{
   header .actions,.toolbar,.stats,.notice,.add-event-btn,.event .file button{display:none!important}
-  header{padding:8px 0;background:none;color:#000}header::after{display:none}.brand p,.brand small{color:#333}
-  .logo{box-shadow:none}
-  body{background:#fff}
-  main{max-width:none;margin:6px;padding:0}
-  .grid{grid-template-columns:repeat(7,1fr);gap:4px;overflow:visible}
-  .day{min-width:0;break-inside:avoid;box-shadow:none}
-  .day.today{box-shadow:none}
-  .shift{min-height:50px;padding:4px}
-  .event{font-size:10px;box-shadow:none}
+  header{padding:0 0 6px;background:none;color:#000;border-bottom:2px solid var(--gold);margin-bottom:6px}
+  header::after{display:none}
+  .brand{gap:10px}.logo{width:34px;height:34px;font-size:17px;box-shadow:none;border-radius:9px}
+  .brand h1{font-size:18px;color:var(--navy)}.brand small{display:none}.brand p{color:#444;font-size:10px}
+  .printrange{display:block;font-size:13px;font-weight:800;color:var(--navy);text-align:right}
+  body{background:#fff;font-size:11px}
+  main{max-width:none;margin:0;padding:0}
+  /* Cho phép cột ngày cắt sang trang sau, để lịch bắt đầu ngay dưới tiêu đề */
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;overflow:visible;padding:0}
+  .day{min-width:0;break-inside:auto;box-shadow:none;border-radius:8px}
+  .day.today{box-shadow:none;border-width:1.5px}
+  .dayhead{padding:5px 7px;break-after:avoid}.dayhead strong{font-size:12px}.daycount{display:none}
+  .shift{min-height:0;padding:4px 5px}
+  .shifthead{margin-bottom:2px;break-after:avoid}
+  .event{font-size:10px;box-shadow:none;padding:4px 6px;margin-top:4px;break-inside:avoid}
+  .event .desc{font-size:10px}.event .meta{font-size:9px;margin-top:2px}
+  .event-image{max-height:90px}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 </style>
@@ -213,6 +223,7 @@ header .actions button.primary{box-shadow:0 2px 8px #0004}
   <div class="logo">F</div>
   <div><small>Annual work schedule</small><h1>FLIDSCO WEEK PLAN</h1><p>Weekly Schedule · Crew &amp; Office Operations</p></div>
  </div>
+ <div class="printrange" id="printRange"></div>
  <div class="actions"><span class="status" id="status">Chưa kết nối</span><button class="outline hidden" id="exportBtn" title="Xuất các hoạt động của tuần đang xem">⬇ Xuất CSV</button><button class="primary hidden" id="backupBtn" title="Tải về toàn bộ work_events và profiles">💾 Sao lưu</button><button class="outline" id="printBtn">🖨 In lịch</button><button class="outline" id="logoutBtn" hidden>Đăng xuất</button></div>
 </header>
 <main>
@@ -422,6 +433,7 @@ function eventHTML(e,admin){
 function render(){
  const {start,end}=currentRange();
  $('range').textContent=fmt(start)+' – '+fmt(end);
+ $('printRange').textContent=`Tuần ${String(activeWeek).padStart(2,'0')}/${activeYear} · ${fmt(start)} – ${fmt(end)}`;
  $('yearLabel').textContent=activeYear;
  $('weekLabel').textContent=String(activeWeek).padStart(2,'0');
  const admin=currentRole==='admin', todayKey=dateKey(new Date());
