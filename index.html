@@ -193,12 +193,28 @@ header .actions button.primary{box-shadow:0 2px 8px #0004}
 
 /* ---------- Print ---------- */
 .printrange{display:none}
+/* ---------- Nhắc lịch họp ---------- */
+#toasts{position:fixed;top:16px;right:16px;z-index:30;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 32px))}
+.toast{background:#fff;border-radius:14px;box-shadow:0 14px 40px #071a2b40;border-left:6px solid var(--gold);padding:14px 16px;animation:slidein .35s ease}
+@keyframes slidein{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.toast .tt{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--red);font-size:13px}
+.toast .tt .bell{font-size:18px;animation:ring 1s ease 3}
+@keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(18deg)}75%{transform:rotate(-18deg)}}
+.toast h4{margin:6px 0 4px;color:var(--navy);font-size:14.5px;white-space:pre-wrap;line-height:1.4}
+.toast .loc{font-size:12px;color:var(--muted)}
+.toast .row{display:flex;justify-content:flex-end;margin-top:10px}
+.toast .row button{padding:6px 14px;font-size:12px}
+.event.soon{box-shadow:0 0 0 2px var(--gold),0 4px 14px #e9b65355;animation:pulse 2s ease infinite}
+.event.soon::after{content:"🔔 Sắp diễn ra";display:block;margin-top:5px;font-size:10.5px;font-weight:800;color:var(--red);white-space:normal}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #e9b65399,0 4px 14px #e9b65355}}
+#remindBtn.on{border-color:#4ade80;color:#d9ffe6}
 .hint{font-size:10.5px;color:var(--muted);line-height:1.35}
 .hint.done{color:var(--green);font-weight:700}
 #eventShift.flash{animation:flash 1s ease}
 @keyframes flash{0%{background:var(--gold);border-color:var(--gold-dark)}100%{background:#fff}}
 @page{size:A4 landscape;margin:8mm}
 @media print{
+  #toasts,.event.soon::after{display:none!important}
   header .actions,.toolbar,.stats,.notice,.add-event-btn,.event .file button{display:none!important}
   header{padding:0 0 6px;background:none;color:#000;border-bottom:2px solid var(--gold);margin-bottom:6px}
   header::after{display:none}
@@ -228,7 +244,7 @@ header .actions button.primary{box-shadow:0 2px 8px #0004}
   <div><small>Annual work schedule</small><h1>FLIDSCO WEEK PLAN</h1><p>Weekly Schedule · Crew &amp; Office Operations</p></div>
  </div>
  <div class="printrange" id="printRange"></div>
- <div class="actions"><span class="status" id="status">Chưa kết nối</span><button class="outline hidden" id="exportBtn" title="Xuất các hoạt động của tuần đang xem">⬇ Xuất CSV</button><button class="primary hidden" id="backupBtn" title="Tải về toàn bộ work_events và profiles">💾 Sao lưu</button><button class="outline" id="printBtn">🖨 In lịch</button><button class="outline" id="logoutBtn" hidden>Đăng xuất</button></div>
+ <div class="actions"><span class="status" id="status">Chưa kết nối</span><button class="outline hidden" id="exportBtn" title="Xuất các hoạt động của tuần đang xem">⬇ Xuất CSV</button><button class="primary hidden" id="backupBtn" title="Tải về toàn bộ work_events và profiles">💾 Sao lưu</button><button class="outline hidden" id="remindBtn" title="Bật thông báo nhắc lịch họp trước 30 phút">🔔 Bật nhắc lịch</button><button class="outline" id="printBtn">🖨 In lịch</button><button class="outline" id="logoutBtn" hidden>Đăng xuất</button></div>
 </header>
 <main>
  <section id="loginView" class="loginbox">
@@ -288,6 +304,8 @@ header .actions button.primary{box-shadow:0 2px 8px #0004}
  </div>
  <div class="modalfoot"><button class="danger" id="deleteBtn">🗑 Xóa</button><div class="right"><button id="cancelBtn">Hủy</button><button class="primary" id="saveBtn">Lưu hoạt động</button></div></div>
 </div></div>
+
+<div id="toasts" aria-live="assertive"></div>
 
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
@@ -396,8 +414,8 @@ function byTime(a,b){
   return (x??1e9)-(y??1e9);   // việc không ghi giờ xếp cuối buổi
 }
 
-function showPlanner(){ $('loginView').classList.add('hidden');$('plannerView').classList.remove('hidden');$('logoutBtn').hidden=false;$('exportBtn').classList.remove('hidden') }
-function showLogin(){ $('plannerView').classList.add('hidden');$('loginView').classList.remove('hidden');$('logoutBtn').hidden=true;$('exportBtn').classList.add('hidden');$('backupBtn').classList.add('hidden') }
+function showPlanner(){ $('loginView').classList.add('hidden');$('plannerView').classList.remove('hidden');$('logoutBtn').hidden=false;$('exportBtn').classList.remove('hidden');$('remindBtn').classList.remove('hidden');updateRemindBtn() }
+function showLogin(){ $('plannerView').classList.add('hidden');$('loginView').classList.remove('hidden');$('logoutBtn').hidden=true;$('exportBtn').classList.add('hidden');$('backupBtn').classList.add('hidden');$('remindBtn').classList.add('hidden');todayEvents=[];$('toasts').innerHTML='' }
 function populateYears(){const y=$('year');y.innerHTML='';for(let n=2024;n<=2035;n++)y.add(new Option(n,n));y.value=activeYear;populateWeeks()}
 function populateWeeks(){const n=weeksInYear(activeYear),w=$('week');w.innerHTML='';for(let i=1;i<=n;i++)w.add(new Option(`Tuần ${String(i).padStart(2,'0')}`,i));activeWeek=Math.min(activeWeek,n);w.value=activeWeek;$('weekCount').textContent=n}
 function currentRange(){const start=mondayOf(activeYear,activeWeek),end=new Date(start);end.setDate(end.getDate()+6);return {start,end}}
@@ -444,12 +462,13 @@ async function loadEvents(){
  const displayName=profile?.full_name||(currentRole==='admin'?'Admin':'Nhân viên');
  setStatus('Đã đăng nhập · '+displayName,'ok');
  render();
+ loadTodayForReminders();
 }
 
 /* ---------- Vẽ lịch tuần ---------- */
 function eventHTML(e,admin){
  const imgs=e.images||[];
- return `<div class="event ${admin?'editable':''}" ${admin?`data-edit="${e.id}" title="Bấm để sửa"`:''}>`
+ return `<div class="event ${admin?'editable':''}" data-id="${e.id}" ${admin?`data-edit="${e.id}" title="Bấm để sửa"`:''}>`
   +(e.event_time?`<div class="time">${esc(e.event_time)}</div>`:'')
   +`<div class="desc">${esc(e.title)}</div>`
   +(imgs.length?`<div class="event-images ${imgs.length===1?'single':''}">${imgs.map(u=>`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" class="event-image" alt="Ảnh hoạt động" loading="lazy"></a>`).join('')}</div>`:'')
@@ -649,6 +668,81 @@ $('backupBtn').onclick=async()=>{
     btn.disabled=false;btn.textContent='💾 Sao lưu';
   }
 };
+
+/* ---------- Nhắc lịch họp trước 30 phút ---------- */
+const REMIND_BEFORE_MIN = 30;   // nhắc trước bao nhiêu phút
+// Từ khóa nhận biết lịch họp (tìm trong Nội dung + Địa điểm, không phân biệt hoa/thường)
+const MEETING_RE = /\b(meeting|meetings|briefing|brief|debrief|debriefing|zoom|teams|webex|google meet|interview)\b|họp|phỏng vấn/i;
+let todayEvents = [];
+function isMeeting(e){ return MEETING_RE.test((e.title||'')+' '+(e.location||'')) }
+function remindedSet(){ try{return new Set(JSON.parse(localStorage.getItem('flidsco_reminded')||'[]'))}catch{return new Set()} }
+function saveReminded(set){ try{localStorage.setItem('flidsco_reminded',JSON.stringify([...set].slice(-300)))}catch{} }
+
+async function loadTodayForReminders(){
+  if(!supabase||!currentUser)return;
+  const {data,error}=await supabase.from('work_events').select('id,event_date,event_time,title,location').eq('event_date',dateKey(new Date()));
+  if(error){console.error('Reminder load error:',error);return}
+  todayEvents=(data||[]).filter(e=>e.event_date===dateKey(new Date()));
+  checkReminders();
+}
+function beep(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.35].forEach(t=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=880;o.connect(g);g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001,ctx.currentTime+t);g.gain.exponentialRampToValueAtTime(0.25,ctx.currentTime+t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+t+0.25);
+      o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+0.3)});
+  }catch{}
+}
+function updateTabTitle(){ document.title=($('toasts').children.length?'🔔 Nhắc lịch · ':'')+'FLIDSCO WEEK PLAN' }
+function showReminder(e,minsLeft){
+  const first=(e.title||'').split('\n')[0];
+  const left=minsLeft<=0?'Sắp bắt đầu':`Còn ${minsLeft} phút`;
+  const t=document.createElement('div');t.className='toast';t.setAttribute('role','alert');
+  t.innerHTML=`<div class="tt"><span class="bell">🔔</span>${left} · bắt đầu lúc ${esc(e.event_time)}</div><h4>${esc(first)}</h4>${e.location?`<div class="loc">📍 ${esc(e.location)}</div>`:''}<div class="row"><button class="primary">Đã biết</button></div>`;
+  t.querySelector('button').onclick=()=>{t.remove();updateTabTitle()};
+  $('toasts').prepend(t);updateTabTitle();beep();
+  // Thông báo của hệ điều hành (hiện cả khi đang mở cửa sổ khác)
+  if('Notification' in window && Notification.permission==='granted'){
+    try{
+      const n=new Notification(`🔔 ${left} · ${e.event_time}`,{body:first+(e.location?`\n📍 ${e.location}`:''),tag:'flidsco-'+e.id,requireInteraction:true});
+      n.onclick=()=>{window.focus();n.close()};
+    }catch{}
+  }
+}
+function checkReminders(){
+  if(!currentUser)return;
+  const now=new Date(), nowMin=now.getHours()*60+now.getMinutes()+now.getSeconds()/60, today=dateKey(now);
+  const done=remindedSet(); let changed=false; const soonIds=new Set();
+  for(const e of todayEvents){
+    if(e.event_date!==today||!isMeeting(e))continue;
+    const start=timeToMinutes(e.event_time); if(start===null)continue;
+    const diff=start-nowMin;
+    if(diff<=REMIND_BEFORE_MIN && diff>-1){
+      soonIds.add(String(e.id));
+      const key=`${e.id}|${e.event_date}|${e.event_time}`;
+      if(!done.has(key)){done.add(key);changed=true;showReminder(e,Math.max(0,Math.ceil(diff)))}
+    }
+  }
+  if(changed)saveReminded(done);
+  document.querySelectorAll('.event[data-id]').forEach(el=>el.classList.toggle('soon',soonIds.has(el.dataset.id)));
+}
+function updateRemindBtn(){
+  const b=$('remindBtn');
+  if(!('Notification' in window)){b.textContent='🔔 Nhắc trên trang';b.title='Trình duyệt này không hỗ trợ thông báo hệ thống; vẫn nhắc ngay trên trang';b.classList.add('on');return}
+  const p=Notification.permission;
+  b.classList.toggle('on',p==='granted');
+  b.textContent=p==='granted'?'🔔 Đã bật nhắc':p==='denied'?'🔕 Nhắc bị chặn':'🔔 Bật nhắc lịch';
+  b.title=p==='denied'?'Thông báo đang bị chặn: bấm biểu tượng ổ khóa cạnh địa chỉ trang → Thông báo → Cho phép':'Nhắc lịch họp trước '+REMIND_BEFORE_MIN+' phút';
+}
+$('remindBtn').onclick=async()=>{
+  if(!('Notification' in window)){alert('Trình duyệt này không hỗ trợ thông báo hệ thống. Trang vẫn hiện hộp nhắc khi đang mở.');return}
+  if(Notification.permission==='denied'){alert('Thông báo đang bị chặn.\n\nBấm biểu tượng ổ khóa cạnh địa chỉ trang → Thông báo (Notifications) → Cho phép, rồi tải lại trang.');return}
+  if(Notification.permission==='default')await Notification.requestPermission();
+  updateRemindBtn();
+  if(Notification.permission==='granted'){try{new Notification('🔔 FLIDSCO WEEK PLAN',{body:'Đã bật nhắc lịch họp trước '+REMIND_BEFORE_MIN+' phút.'})}catch{}}
+};
+setInterval(checkReminders,20000);          // kiểm tra mỗi 20 giây
+setInterval(loadTodayForReminders,5*60000); // cập nhật lịch hôm nay mỗi 5 phút
 
 /* ---------- Đăng nhập ---------- */
 async function doLogin(){const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('loginMsg').textContent='Vui lòng nhập email và mật khẩu.';return}$('loginBtn').disabled=true;const {data,error}=await supabase.auth.signInWithPassword({email,password});$('loginBtn').disabled=false;if(error){$('loginMsg').textContent='Đăng nhập không thành công: '+error.message;return}$('loginMsg').textContent='';await handleSession(data.session)}
