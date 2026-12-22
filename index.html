@@ -732,11 +732,11 @@ function updateRemindBtn(){
   const p=Notification.permission;
   b.classList.toggle('on',p==='granted');
   b.textContent=p==='granted'?'🔔 Đã bật nhắc':p==='denied'?'🔕 Nhắc bị chặn':'🔔 Bật nhắc lịch';
-  b.title=p==='denied'?'Thông báo đang bị chặn: bấm biểu tượng ổ khóa cạnh địa chỉ trang → Thông báo → Cho phép':'Nhắc lịch họp trước '+REMIND_BEFORE_MIN+' phút';
+  b.title=p==='denied'?'Thông báo đang bị chặn: bấm biểu tượng ⚙ ở đầu thanh địa chỉ → Thông báo → Cho phép (không dùng được ở cửa sổ Ẩn danh)':'Nhắc lịch họp trước '+REMIND_BEFORE_MIN+' phút';
 }
 $('remindBtn').onclick=async()=>{
   if(!('Notification' in window)){alert('Trình duyệt này không hỗ trợ thông báo hệ thống. Trang vẫn hiện hộp nhắc khi đang mở.');return}
-  if(Notification.permission==='denied'){alert('Thông báo đang bị chặn.\n\nBấm biểu tượng ổ khóa cạnh địa chỉ trang → Thông báo (Notifications) → Cho phép, rồi tải lại trang.');return}
+  if(Notification.permission==='denied'){alert('Thông báo đang bị chặn.\n\n• Nếu đang mở cửa sổ Ẩn danh (Incognito): Chrome luôn chặn thông báo, hãy mở trang bằng cửa sổ thường.\n• Cửa sổ thường: bấm biểu tượng ⚙ (hai thanh trượt) ở đầu thanh địa chỉ → Thông báo → Cho phép, rồi tải lại trang.\n\nHộp nhắc trên trang vẫn hoạt động bình thường.');return}
   if(Notification.permission==='default')await Notification.requestPermission();
   updateRemindBtn();
   if(Notification.permission==='granted'){try{new Notification('🔔 FLIDSCO WEEK PLAN',{body:'Đã bật nhắc lịch họp trước '+REMIND_BEFORE_MIN+' phút.'})}catch{}}
