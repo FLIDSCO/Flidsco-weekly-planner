@@ -193,6 +193,10 @@ header .actions button.primary{box-shadow:0 2px 8px #0004}
 
 /* ---------- Print ---------- */
 .printrange{display:none}
+.hint{font-size:10.5px;color:var(--muted);line-height:1.35}
+.hint.done{color:var(--green);font-weight:700}
+#eventShift.flash{animation:flash 1s ease}
+@keyframes flash{0%{background:var(--gold);border-color:var(--gold-dark)}100%{background:#fff}}
 @page{size:A4 landscape;margin:8mm}
 @media print{
   header .actions,.toolbar,.stats,.notice,.add-event-btn,.event .file button{display:none!important}
@@ -256,7 +260,7 @@ header .actions button.primary{box-shadow:0 2px 8px #0004}
  <div class="modalbody">
   <div class="formgrid">
    <div class="field"><label for="eventDate">Ngày</label><input id="eventDate" type="date"></div>
-   <div class="field"><label for="eventShift">Buổi</label><select id="eventShift"><option value="MORNING">MORNING · Sáng</option><option value="AFTERNOON">AFTERNOON · Chiều</option><option value="EVENING">EVENING · Tối</option></select></div>
+   <div class="field"><label for="eventShift">Buổi</label><select id="eventShift"><option value="MORNING">MORNING · Sáng</option><option value="AFTERNOON">AFTERNOON · Chiều</option><option value="EVENING">EVENING · Tối</option></select><small class="hint" id="shiftHint">Tự chọn theo giờ: trước 12:00 Sáng · 12:00–17:59 Chiều · từ 18:00 Tối</small></div>
    <div class="field"><label for="eventTime">Thời gian</label><input id="eventTime" placeholder="09:00 - 10:30"></div>
    <div class="field"><label for="eventLocation">Địa điểm / Phụ trách</label><input id="eventLocation" placeholder="Địa điểm hoặc người phụ trách"></div>
    <div class="field full"><label for="eventTitle">Nội dung công việc</label><textarea id="eventTitle" placeholder="Nhập nội dung công việc..."></textarea></div>
@@ -369,6 +373,29 @@ function mondayOf(y,w){const d=new Date(y,0,4);d.setDate(d.getDate()-((d.getDay(
 function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function fmt(d){return d.toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'})}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+/* ---------- Giờ → Buổi ---------- */
+// Mốc giờ chia buổi (đổi ở đây nếu cần)
+const AFTERNOON_FROM = 12*60;  // 12:00
+const EVENING_FROM   = 18*60;  // 18:00
+// Lấy giờ đầu tiên trong ô Thời gian: "09:00 - 10:30", "9h30", "12: 00", "0645", "14.15"
+function timeToMinutes(str){
+  const t=String(str??'').trim();
+  let m=t.match(/(\d{1,2})\s*[:hH.]\s*(\d{2})/) || t.match(/^(\d{2})(\d{2})\b/) || t.match(/^(\d{1,2})\s*[hH]\b/);
+  if(!m)return null;
+  const h=+m[1],mi=+(m[2]||0);
+  if(h>23||mi>59)return null;
+  return h*60+mi;
+}
+function shiftFromTime(str){
+  const min=timeToMinutes(str);
+  if(min===null)return null;
+  return min<AFTERNOON_FROM?'MORNING':min<EVENING_FROM?'AFTERNOON':'EVENING';
+}
+function byTime(a,b){
+  const x=timeToMinutes(a.event_time),y=timeToMinutes(b.event_time);
+  return (x??1e9)-(y??1e9);   // việc không ghi giờ xếp cuối buổi
+}
+
 function showPlanner(){ $('loginView').classList.add('hidden');$('plannerView').classList.remove('hidden');$('logoutBtn').hidden=false;$('exportBtn').classList.remove('hidden') }
 function showLogin(){ $('plannerView').classList.add('hidden');$('loginView').classList.remove('hidden');$('logoutBtn').hidden=true;$('exportBtn').classList.add('hidden');$('backupBtn').classList.add('hidden') }
 function populateYears(){const y=$('year');y.innerHTML='';for(let n=2024;n<=2035;n++)y.add(new Option(n,n));y.value=activeYear;populateWeeks()}
@@ -444,7 +471,7 @@ function render(){
   const isToday=dk===todayKey;
   html+=`<article class="day ${isToday?'today':''} ${i>=5?'weekend':''}"><div class="dayhead"><div><span class="dow">${weekdays[i]}${isToday?' · Hôm nay':''}</span><strong>${fmt(d)}</strong></div>${dayEvents.length?`<span class="daycount">${dayEvents.length} việc</span>`:''}</div>`;
   for(const sh of shifts){
-   const list=dayEvents.filter(e=>e.shift===sh);count+=list.length;
+   const list=dayEvents.filter(e=>e.shift===sh).sort(byTime);count+=list.length;
    html+=`<div class="shift shift-${sh.toLowerCase()}"><div class="shifthead"><span class="shiftname">${shiftIcon[sh]} ${sh}</span>${admin?`<button type="button" class="add-event-btn" data-add="${dk}" data-shift="${sh}" title="Thêm hoạt động ${sh} ngày ${fmt(d)}">+ Thêm</button>`:''}</div>${list.map(e=>eventHTML(e,admin)).join('')}</div>`;
   }
   html+='</article>';
@@ -477,10 +504,25 @@ function openEvent(id, date, shift) {
   $('eventTime').value = e.event_time || '';
   $('eventLocation').value = e.location || '';
   $('eventTitle').value = e.title || '';
+  $('shiftHint').classList.remove('done');
+  $('shiftHint').textContent='Tự chọn theo giờ: trước 12:00 Sáng · 12:00–17:59 Chiều · từ 18:00 Tối';
   $('deleteBtn').classList.toggle('hidden', !id);
   $('eventBackdrop').style.display = 'flex';
   setTimeout(()=>$('eventTitle').focus(),50);
 }
+// Khi gõ/sửa Thời gian → tự chuyển ô Buổi cho đúng
+$('eventTime').addEventListener('input',()=>{
+  const sh=shiftFromTime($('eventTime').value);
+  if(!sh)return;
+  const sel=$('eventShift');
+  if(sel.value!==sh){
+    sel.value=sh;
+    sel.classList.remove('flash');void sel.offsetWidth;sel.classList.add('flash');
+  }
+  const name={MORNING:'MORNING · Sáng',AFTERNOON:'AFTERNOON · Chiều',EVENING:'EVENING · Tối'}[sh];
+  $('shiftHint').textContent='✓ Đã tự chọn buổi '+name+' theo giờ';
+  $('shiftHint').classList.add('done');
+});
 function closeEvent(){$('eventBackdrop').style.display='none'}
 $('cancelBtn').onclick=closeEvent;
 $('closeX').onclick=closeEvent;
