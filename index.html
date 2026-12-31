@@ -193,6 +193,20 @@ header .actions button.primary{box-shadow:0 2px 8px #0004}
 
 /* ---------- Print ---------- */
 .printrange{display:none}
+/* ---------- Ghi chú theo ngày ---------- */
+.notes{padding:7px 9px 9px;background:#fffaf0;border-top:1px dashed #e7cf96}
+.noteshead{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.noteshead span{font-size:10px;font-weight:800;letter-spacing:1px;color:#8a6516;text-transform:uppercase}
+.add-note-btn{padding:3px 9px;font-size:11px;font-weight:700;border-radius:20px;background:#fff;color:#8a6516;border:1px dashed #d9b866}
+.add-note-btn:hover{background:var(--gold-soft);border-style:solid}
+.note{display:flex;gap:6px;align-items:flex-start;background:#fff;border:1px solid #f0e2bd;border-radius:8px;padding:5px 8px;margin-top:5px;font-size:12px;line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere}
+.note .txt{flex:1}.note b{color:var(--navy)}
+.note.mine{border-color:var(--gold)}.note.mine .txt{cursor:pointer}
+.note button{background:none;padding:0 4px;color:var(--red);font-size:14px;line-height:1.2}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.chips button{padding:5px 10px;font-size:12px;border-radius:20px;background:#f3f7fa;border:1px solid var(--line)}
+.chips button:hover{background:var(--gold-soft);border-color:var(--gold)}
+.byline{font-size:12px;color:var(--muted);margin:0 0 8px}.byline b{color:var(--navy)}
 /* ---------- Nhắc lịch họp ---------- */
 #toasts{position:fixed;top:16px;right:16px;z-index:30;display:flex;flex-direction:column;gap:10px;width:min(360px,calc(100vw - 32px))}
 .toast{background:#fff;border-radius:14px;box-shadow:0 14px 40px #071a2b40;border-left:6px solid var(--gold);padding:14px 16px;animation:slidein .35s ease}
@@ -214,6 +228,7 @@ header .actions button.primary{box-shadow:0 2px 8px #0004}
 @keyframes flash{0%{background:var(--gold);border-color:var(--gold-dark)}100%{background:#fff}}
 @page{size:A4 landscape;margin:8mm}
 @media print{
+  .add-note-btn,.note button{display:none!important}.notes{padding:4px 5px}.note{font-size:9.5px;padding:3px 5px;margin-top:3px}
   #toasts,.event.soon::after{display:none!important}
   header .actions,.toolbar,.stats,.notice,.add-event-btn,.event .file button{display:none!important}
   header{padding:0 0 6px;background:none;color:#000;border-bottom:2px solid var(--gold);margin-bottom:6px}
@@ -305,6 +320,19 @@ header .actions button.primary{box-shadow:0 2px 8px #0004}
  <div class="modalfoot"><button class="danger" id="deleteBtn">🗑 Xóa</button><div class="right"><button id="cancelBtn">Hủy</button><button class="primary" id="saveBtn">Lưu hoạt động</button></div></div>
 </div></div>
 
+<div class="backdrop" id="noteBackdrop"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="noteHeading" style="width:min(480px,100%)">
+ <div class="modalhead"><h2 id="noteHeading">Thêm ghi chú</h2><button class="x" id="noteX" title="Đóng (Esc)">×</button></div>
+ <div class="modalbody">
+  <p class="byline">Người ghi: <b id="noteAuthor"></b></p>
+  <div class="chips" id="noteChips">
+   <button type="button">Hôm nay xin nghỉ</button><button type="button">Nghỉ buổi sáng</button><button type="button">Nghỉ buổi chiều</button>
+   <button type="button">Đi muộn</button><button type="button">Về sớm</button><button type="button">Làm việc ngoài văn phòng</button>
+  </div>
+  <div class="field"><label for="noteText">Nội dung ghi chú</label><textarea id="noteText" maxlength="500" placeholder="Ví dụ: Hôm nay xin nghỉ"></textarea></div>
+ </div>
+ <div class="modalfoot"><button class="danger hidden" id="noteDelete">🗑 Xóa</button><div class="right"><button id="noteCancel">Hủy</button><button class="primary" id="noteSave">Lưu ghi chú</button></div></div>
+</div></div>
+
 <div id="toasts" aria-live="assertive"></div>
 
 <script type="module">
@@ -320,7 +348,8 @@ const shiftIcon = {MORNING:'●',AFTERNOON:'●',EVENING:'●'};
 const weekdays = ['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ Nhật'];
 let supabase=null, currentUser=null, currentRole='viewer', events=[], activeYear=new Date().getFullYear(), activeWeek=1, editingId=null;
 let selectedEventFiles = [];
-let loadToken = 0; // chặn kết quả cũ khi bấm chuyển tuần liên tục
+let loadToken = 0;
+let notes = [], notesAvailable = true, editingNoteId = null, noteDate = null; // chặn kết quả cũ khi bấm chuyển tuần liên tục
 
 /* ---------- Ảnh: chọn, kéo thả, dán ---------- */
 $('pickImageBtn').onclick = e => { e.stopPropagation(); $('eventImage').click(); };
@@ -457,6 +486,10 @@ async function loadEvents(){
   }));
  }
 
+ // Ghi chú theo ngày
+ const noteRes=await supabase.from('day_notes').select('id,note_date,content,author_id,author_name,created_at').gte('note_date',dateKey(start)).lte('note_date',dateKey(end)).order('created_at',{ascending:true});
+ if(noteRes.error){notesAvailable=false;notes=[];console.warn('Notes unavailable:',noteRes.error.message)}
+ else{notesAvailable=true;notes=noteRes.data||[]}
  if(token!==loadToken)return;
  const {data:profile}=await supabase.from('profiles').select('full_name').eq('id',currentUser.id).maybeSingle();
  const displayName=profile?.full_name||(currentRole==='admin'?'Admin':'Nhân viên');
@@ -493,16 +526,26 @@ function render(){
    const list=dayEvents.filter(e=>e.shift===sh).sort(byTime);count+=list.length;
    html+=`<div class="shift shift-${sh.toLowerCase()}"><div class="shifthead"><span class="shiftname">${shiftIcon[sh]} ${sh}</span>${admin?`<button type="button" class="add-event-btn" data-add="${dk}" data-shift="${sh}" title="Thêm hoạt động ${sh} ngày ${fmt(d)}">+ Thêm</button>`:''}</div>${list.map(e=>eventHTML(e,admin)).join('')}</div>`;
   }
+  if(notesAvailable&&currentUser){
+   const dn=notes.filter(n=>n.note_date===dk);
+   html+=`<div class="notes"><div class="noteshead"><span>📝 Ghi chú</span><button type="button" class="add-note-btn" data-note="${dk}" title="Thêm ghi chú ngày ${fmt(d)}">+ Ghi chú</button></div>`
+     +dn.map(n=>{const mine=n.author_id===currentUser.id;const canDel=mine||admin;
+       return `<div class="note ${mine?'mine':''}"><span class="txt" ${mine?`data-edit-note="${n.id}" title="Bấm để sửa"`:''}><b>${esc(n.author_name)}</b>: ${esc(n.content)}</span>${canDel?`<button type="button" data-del-note="${n.id}" title="Xóa ghi chú">×</button>`:''}</div>`}).join('')
+     +`</div>`;
+  }
   html+='</article>';
  }
  $('planner').innerHTML=html;
  $('eventCount').textContent=count;
  $('prev').disabled=activeYear<=2024&&activeWeek===1;
  $('next').disabled=activeYear>=2035&&activeWeek===weeksInYear(activeYear);
- $('roleNote').textContent=admin?'Bạn đang đăng nhập với quyền Admin: bấm “+ Thêm” để tạo hoạt động, bấm vào thẻ hoạt động để sửa hoặc xóa.':'Bạn đang ở chế độ xem: liên hệ Admin nếu cần cập nhật lịch.';
+ $('roleNote').textContent=admin?'Bạn đang đăng nhập với quyền Admin: bấm “+ Thêm” để tạo hoạt động, bấm vào thẻ hoạt động để sửa hoặc xóa.':'Bạn đang ở chế độ xem: có thể tự thêm ghi chú ở cuối mỗi ngày (ví dụ xin nghỉ). Liên hệ Admin nếu cần cập nhật lịch.';
  // Bấm vào thẻ để sửa — nhưng bỏ qua khi bấm vào link ảnh/tài liệu hoặc nút xóa file
  document.querySelectorAll('[data-edit]').forEach(el=>el.onclick=ev=>{if(ev.target.closest('a,button'))return;openEvent(el.dataset.edit)});
  document.querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>openEvent(null,el.dataset.add,el.dataset.shift));
+ document.querySelectorAll('[data-note]').forEach(el=>el.onclick=()=>openNote(null,el.dataset.note));
+ document.querySelectorAll('[data-edit-note]').forEach(el=>el.onclick=()=>openNote(el.dataset.editNote));
+ document.querySelectorAll('[data-del-note]').forEach(el=>el.onclick=()=>deleteNote(el.dataset.delNote));
 }
 
 /* ---------- Cửa sổ thêm / sửa ---------- */
@@ -546,7 +589,7 @@ function closeEvent(){$('eventBackdrop').style.display='none'}
 $('cancelBtn').onclick=closeEvent;
 $('closeX').onclick=closeEvent;
 $('eventBackdrop').addEventListener('mousedown',e=>{if(e.target===$('eventBackdrop'))closeEvent()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&getComputedStyle($('eventBackdrop')).display!=='none')closeEvent()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(getComputedStyle($('eventBackdrop')).display!=='none')closeEvent();if(getComputedStyle($('noteBackdrop')).display!=='none')closeNote()});
 
 $('saveBtn').onclick=async()=>{
   const title=$('eventTitle').value.trim();
@@ -668,6 +711,47 @@ $('backupBtn').onclick=async()=>{
     btn.disabled=false;btn.textContent='💾 Sao lưu';
   }
 };
+
+/* ---------- Ghi chú (mọi người đăng nhập đều thêm được) ---------- */
+function myName(){ return (currentUser?.email||'').split('@')[0] }
+function openNote(id,date){
+  const n=id?notes.find(x=>x.id===id):null;
+  editingNoteId=n?n.id:null; noteDate=n?n.note_date:date;
+  const d=new Date(noteDate+'T12:00:00');
+  $('noteHeading').textContent=(n?'Sửa ghi chú · ':'Ghi chú · ')+weekdays[(d.getDay()+6)%7]+' '+fmt(d);
+  $('noteAuthor').textContent=myName();
+  $('noteText').value=n?n.content:'';
+  $('noteDelete').classList.toggle('hidden',!n);
+  $('noteBackdrop').style.display='flex';
+  setTimeout(()=>$('noteText').focus(),50);
+}
+function closeNote(){ $('noteBackdrop').style.display='none' }
+$('noteChips').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  const t=$('noteText'); t.value=t.value.trim()?t.value.trim()+'. '+b.textContent:b.textContent; t.focus();
+});
+$('noteCancel').onclick=closeNote; $('noteX').onclick=closeNote;
+$('noteBackdrop').addEventListener('mousedown',e=>{if(e.target===$('noteBackdrop'))closeNote()});
+$('noteText').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('noteSave').click()});
+$('noteSave').onclick=async()=>{
+  const content=$('noteText').value.trim();
+  if(!content){alert('Vui lòng nhập nội dung ghi chú.');return}
+  const btn=$('noteSave');btn.disabled=true;btn.textContent='Đang lưu...';
+  try{
+    const res=editingNoteId
+      ? await supabase.from('day_notes').update({content}).eq('id',editingNoteId)
+      : await supabase.from('day_notes').insert({note_date:noteDate,content});
+    if(res.error){alert('Không lưu được ghi chú: '+res.error.message);return}
+    closeNote(); await loadEvents();
+  }finally{btn.disabled=false;btn.textContent='Lưu ghi chú'}
+};
+async function deleteNote(id){
+  if(!confirm('Xóa ghi chú này?'))return;
+  const {error}=await supabase.from('day_notes').delete().eq('id',id);
+  if(error){alert('Không xóa được ghi chú: '+error.message);return}
+  closeNote(); await loadEvents();
+}
+$('noteDelete').onclick=()=>editingNoteId&&deleteNote(editingNoteId);
 
 /* ---------- Nhắc lịch họp trước 30 phút ---------- */
 const REMIND_BEFORE_MIN = 30;   // nhắc trước bao nhiêu phút
